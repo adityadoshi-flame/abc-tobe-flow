@@ -1,7 +1,7 @@
 # ABC Lead Generation — TO-BE Flow: how to change this site
 
 Static site, no build step, no dependencies. Plain HTML/CSS/JS that runs from `file://` and on GitHub Pages.
-**Publishing = pushing to `main`.** `.github/workflows/pages.yml` deploys the site automatically (~1 min).
+**Publishing = pushing to `main`.** GitHub Pages serves the repo root of `main` (Settings → Pages → Deploy from a branch → main / root) and redeploys automatically (~1 min). `.nojekyll` keeps files served as-is.
 
 ## Where things live
 | Want to change… | Edit |
