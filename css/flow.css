@@ -305,3 +305,58 @@
 .exit.in .pill { animation: hover 4s ease-in-out infinite 1.2s; }
 @keyframes hover { 50% { transform: translateY(-8px); } }
 .exit.bad { color: var(--red); } .exit.warn { color: var(--amber2); } .exit.neutral { color: #9fb7dc; }
+
+/* ==========================================================
+   PHONE (body.phone, see css/core.css): the step panel becomes a bottom sheet
+   (tap its bar to fold it), the dock spans the screen, pinch to zoom.
+   ========================================================== */
+body.phone .hud-title, body.phone .intro .keys { display: none; }
+body.phone .panel {
+  left: 8px; right: 8px; top: auto; bottom: 70px; width: auto; height: min(46vh, 430px); padding: 8px 16px 12px; gap: 8px; border-radius: 22px;
+  transform-origin: 50% 100%;
+}
+body.phone .panel.hidden { transform: translateY(calc(100% + 90px)); opacity: 0; }
+body.phone .panel.swap { transform: perspective(900px) rotateX(-70deg) translateY(30px); }
+body.phone .panel.mini { height: auto; }
+body.phone .panel.mini .scroll, body.phone .panel.mini .role, body.phone .panel.mini .stepno span { display: none; }
+body.phone .sheetgrab { align-self: center; width: 100%; height: 22px; margin: -4px 0 -2px; border: 0; background: transparent; display: grid; place-items: center; flex: none; }
+body.phone .sheetgrab i { width: 44px; height: 5px; border-radius: 9px; background: rgba(255, 255, 255, .3); }
+body.phone .panel .stepno b { font-size: 40px; }
+body.phone .panel .stepno span { font-size: 12px; }
+body.phone .panel h2 { font-size: 19px; }
+body.phone .panel .body { font-size: 14px; line-height: 1.55; }
+body.phone .panel .role { font-size: 11.5px; padding: 5px 10px; }
+body.phone .panel .navrow { gap: 8px; }
+body.phone .panel .navrow .btn { flex: 1; justify-content: center; padding: 11px 12px; }
+body.phone .choice small { max-height: none; }
+body.phone .choice:not(.open) small { max-height: 0; }
+body.phone .choice.open small { max-height: 120px; }
+body.phone .choice:hover { transform: none; }
+body.phone .dock { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); transform: none; gap: 8px; padding: 7px 8px; border-radius: 18px; animation: none; }
+body.phone .rail { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 0 2px; }
+body.phone .rail::-webkit-scrollbar { display: none; }
+body.phone .rail button { width: 30px; height: 36px; flex: none; }
+body.phone .rail button span { display: none; }
+body.phone .rail .bar { width: 6px; flex: none; }
+body.phone .dock .sep { display: none; }
+body.phone .dock .iconbtn { width: 38px; height: 38px; flex: none; }
+body.phone .intro .box { padding: 20px 22px; }
+body.phone .intro h1 { font-size: 34px; }
+body.phone .intro p { font-size: 15px; }
+body.phone .intro .legend { gap: 10px 16px; margin: 20px 0 24px; }
+body.phone .finale .msg { margin: 0 14px; padding: 22px 20px; }
+body.phone .finale .msg h2 { font-size: 24px; }
+body.phone .finale .msg .row { flex-direction: column; }
+body.phone .finale .msg .row .btn { justify-content: center; }
+@media (orientation: landscape) {
+  body.phone .panel { left: auto; right: 8px; top: 58px; bottom: max(8px, env(safe-area-inset-bottom)); width: min(380px, 46vw); height: auto; padding-top: 4px; }
+  body.phone .dock { right: calc(min(380px, 46vw) + 16px); }
+  body.phone .panel .role, body.phone .panel .stepno span { display: none; }
+  body.phone .panel h2 { font-size: 17px; }
+  body.phone .panel.mini { top: auto; }
+  body.phone .panel.hidden { transform: translateX(calc(100% + 20px)); }
+  body.phone .panel .stepno b { font-size: 30px; }
+  body.phone .intro .box { padding: 10px 22px; }
+  body.phone .intro h1 { font-size: 28px; margin: 8px 0; }
+  body.phone .intro .legend { margin: 10px 0 14px; }
+}

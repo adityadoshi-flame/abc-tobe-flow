@@ -6,6 +6,8 @@
   const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const sheet = $('#sheet'), vp = $('#vp');
   const SW = 4050, SH = 3120;
+  const PHONE = matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)').matches;
+  if (PHONE) document.body.classList.add('phone');
 
   /* ---------- geometry (edit here to re-space the chart) ---------- */
   const LANE_TOP = 410, LANE_H = 600, LANE_GAP = 8;
@@ -146,23 +148,45 @@
     const s = Math.min((W - pad * 2) / r.w, (H - pad * 2) / r.h, maxS || 1.25);
     cam.s = s; cam.rx = 0; cam.x = W / 2 - (r.x + r.w / 2) * s; cam.y = H / 2 - (r.y + r.h / 2) * s; apply(anim);
   }
+  // phone: a step fills the screen width (readable text); drag up/down if it is taller than the screen
+  function fitWidth(r, anim) {
+    const W = vp.clientWidth, H = vp.clientHeight, s = Math.min((W - 16) / r.w, 1.4);
+    cam.s = s; cam.rx = 0; cam.x = W / 2 - (r.x + r.w / 2) * s;
+    cam.y = r.h * s <= H - 16 ? H / 2 - (r.y + r.h / 2) * s : 8 - r.y * s; apply(anim);
+  }
   const fitAll = anim => { setFocus(null); cur = -1; chips(); fitRect({ x: 0, y: 0, w: SW, h: SH }, anim); };
 
   // drag to pan, wheel to zoom at the cursor
   let drag = null;
-  vp.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; });
+  const tp = new Map(); let pin = null; // touch points, for two-finger pinch zoom
+  const pdist = () => { const p = [...tp.values()]; return [Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2]; };
+  vp.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') {
+      tp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (tp.size === 2) { const [d, mx, my] = pdist(), r = vp.getBoundingClientRect(); drag = null; stop(); pin = { d, s: cam.s, mx: mx - r.left, my: my - r.top, cx: cam.x, cy: cam.y }; return; }
+    }
+    drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+  });
   addEventListener('pointermove', e => {
+    if (tp.has(e.pointerId)) tp.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pin && tp.size === 2) {
+      const [d] = pdist(), ns = Math.max(.06, Math.min(2.5, pin.s * d / pin.d)), k = ns / pin.s;
+      cam.x = pin.mx - (pin.mx - pin.cx) * k; cam.y = pin.my - (pin.my - pin.cy) * k; cam.s = ns; apply(false); return;
+    }
     if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 5) { drag.moved = true; vp.classList.add('drag'); }
     if (drag.moved) { cam.x = drag.cx + dx; cam.y = drag.cy + dy; apply(false); }
   });
+  const lift = e => { tp.delete(e.pointerId); if (tp.size < 2) pin = null; };
+  addEventListener('pointercancel', e => { lift(e); drag = null; vp.classList.remove('drag'); });
   addEventListener('pointerup', e => {
+    lift(e);
     const d = drag; drag = null; vp.classList.remove('drag');
     if (d && !d.moved) { const t = e.target.closest('.shape,.note'); if (t) { const i = ORDER.indexOf(t.dataset.id); if (i >= 0) go(i); } }
   });
   vp.addEventListener('wheel', e => {
     e.preventDefault(); const r = vp.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-    const f = Math.pow(.9985, e.deltaY), ns = Math.max(.15, Math.min(2.5, cam.s * f)), k = ns / cam.s;
+    const f = Math.pow(.9985, e.deltaY), ns = Math.max(.06, Math.min(2.5, cam.s * f)), k = ns / cam.s;
     cam.x = mx - (mx - cam.x) * k; cam.y = my - (my - cam.y) * k; cam.s = ns; apply(false);
   }, { passive: false });
 
@@ -184,26 +208,30 @@
   }
   function go(i) {
     i = Math.max(0, Math.min(ORDER.length - 1, i)); cur = i; const id = ORDER[i];
-    const parts = [S[id].d]; if (N[id]) parts.push(N[id].d); if (id === 's2') parts.push(S.drop.d);
+    // phone: a decision zooms to its detail note, everything else to its own box
+    const parts = PHONE ? [(N[id] || S[id]).d] : [S[id].d]; if (!PHONE && N[id]) parts.push(N[id].d); if (!PHONE && id === 's2') parts.push(S.drop.d);
     if (wires[id]) { /* include the tail of the incoming arrow so you see where it came from */ }
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     parts.forEach(d => { const b = box(d); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
     // widen to include the lane label column for context
-    const pad = 70; fitRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 }, true, 1.9);
+    if (PHONE) { const b = box(parts[0]), p2 = 14; fitWidth({ x: b.x - p2, y: b.y - p2, w: b.w + p2 * 2, h: b.h + p2 * 2 }, true); }
+    else { const pad = 70; fitRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 }, true, 1.9); }
     setFocus(id); setTimeout(() => travel(id), 350); chips();
   }
   function chips() { document.querySelectorAll('.stagechips button').forEach(b => b.classList.toggle('on', ORDER[cur] === 's' + b.dataset.n)); }
   const sc = $('.stagechips');
-  for (let n = 1; n <= 9; n++) { const b = el('button', '', String(n)); b.dataset.n = n; b.title = 'Step ' + n; b.onclick = () => { stop(); go(ORDER.indexOf('s' + n)); }; sc.appendChild(b); }
-  function stop() { clearInterval(playing); playing = null; $('#play').innerHTML = ICON('play') + 'Walk through'; }
+  for (let n = 1; n <= 9; n++) { const b = el('button', '', String(n)); b.dataset.n = n; b.title = 'Step ' + n; b.onclick = () => { stop(); if (!list.hidden) { const t = document.getElementById('li-s' + n); if (t) t.scrollIntoView({ behavior: 'smooth' }); cur = ORDER.indexOf('s' + n); chips(); } else go(ORDER.indexOf('s' + n)); }; sc.appendChild(b); }
+  const playLbl = on => $('#play').innerHTML = ICON(on ? 'pause' : 'play') + '<span class="tl">' + (on ? 'Pause' : 'Walk through') + '</span>';
+  function stop() { clearInterval(playing); playing = null; playLbl(false); }
   $('#play').onclick = () => {
     if (playing) return stop();
-    $('#play').innerHTML = ICON('pause') + 'Pause'; go(cur < 0 || cur >= ORDER.length - 1 ? 0 : cur + 1);
+    if (!list.hidden) toggleList(); playLbl(true); go(cur < 0 || cur >= ORDER.length - 1 ? 0 : cur + 1);
     playing = setInterval(() => { if (cur >= ORDER.length - 1) { stop(); setTimeout(() => fitAll(true), 1200); } else go(cur + 1); }, 5200);
   };
-  $('#fit').onclick = () => { stop(); fitAll(true); };
-  $('#prev').onclick = () => { stop(); go(cur <= 0 ? 0 : cur - 1); };
-  $('#next').onclick = () => { stop(); go(cur + 1); };
+  const chart = () => { if (!list.hidden) toggleList(); };
+  $('#fit').onclick = () => { stop(); chart(); fitAll(true); };
+  $('#prev').onclick = () => { stop(); chart(); go(cur <= 0 ? 0 : cur - 1); };
+  $('#next').onclick = () => { stop(); chart(); go(cur + 1); };
   $('#print').onclick = () => { stop(); fitAll(false); setTimeout(() => window.print(), 100); };
   addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); $('#next').click(); }
@@ -215,7 +243,29 @@
     const lab = L.querySelector('.ll');
     lab.addEventListener('mouseenter', () => L.classList.add('hl')); lab.addEventListener('mouseleave', () => L.classList.remove('hl'));
   });
-  addEventListener('resize', () => { if (cur < 0) fitAll(false); else go(cur); });
+  addEventListener('resize', () => { if (!list.hidden) return; if (cur < 0) fitAll(false); else go(cur); });
+
+  /* ---------- "Read as list": the same content as a plain scrolling page (handy on phones) ---------- */
+  const list = $('#list');
+  list.innerHTML = '<header><div class="kick">TO-BE design · one-page view</div><h1>' + D.title + '</h1><p>' + D.subtitle + '</p><div class="fid">' + ICON('check') + '<span><b>Flowchart fidelity:</b> ' + D.fidelity + '</span></div></header>' +
+    '<h2>Non-negotiable principles</h2><div class="lp">' + D.principles.map(p => '<div class="pr"><div class="ic">' + ICON(p.icon) + '</div><div><b>' + p.t + '</b><p>' + p.d + '</p></div></div>').join('') + '</div>' +
+    '<h2>The flow, step by step</h2>' +
+    ORDER.map(id => {
+      const s = S[id].s, L = D.lanes[laneIdx(s.lane)];
+      if (!s.num) return '<div class="lterm' + (id === 'end' ? ' end' : '') + '">' + (id === 'end' ? ICON('flag') : ICON('play')) + s.title + '</div>' + (id === 'end' ? '' : '<div class="ldown">' + ICON('next') + '</div>');
+      const who = s.span ? L.name + ' & ' + D.lanes[laneIdx(s.span)].name : L.name;
+      const out = D.flow.filter(f => f[0] === id && f[2]).map(f => '<span class="' + (f[2] === 'No' ? 'no' : 'yes') + '">' + f[2] + ' → ' + S[f[1]].s.title + '</span>').join('');
+      return '<article class="lstep" id="li-' + id + '" style="--lc:' + L.color + '"><div class="hd"><span class="num">' + s.num + '</span><div><h3>' + (s.kind === 'decision' ? '◆ ' : '') + s.title + '</h3><div class="who">' + who + '</div></div></div>' + rows(s) + (out ? '<div class="outs">' + out + '</div>' : '') + '</article><div class="ldown">' + ICON('next') + '</div>';
+    }).join('') +
+    '<h2>Role-by-role TO-BE</h2>' + D.roleSummary.map(r => { const L = D.lanes[laneIdx(r.lane)]; return '<div class="rc" style="--lc:' + L.color + '"><div class="rh"><div class="ic">' + ICON(L.icon) + '</div><div><b>' + L.name + '</b><small>' + r.t + '</small></div></div><div class="row a"><div class="rl">' + ICON('ai') + 'AI helps</div>' + r.ai + '</div><div class="row h"><div class="rl">' + ICON('people') + 'Human keeps</div>' + r.human + '</div></div>'; }).join('');
+  function toggleList() {
+    const show = list.hidden; list.hidden = !show; vp.hidden = show; document.body.classList.toggle('reading', show);
+    $('#read').innerHTML = ICON(show ? 'map' : 'layers') + '<span class="tl">' + (show ? 'Back to chart' : 'Read as list') + '</span>';
+    if (show) { stop(); list.scrollTop = 0; const t = cur > 0 && document.getElementById('li-' + ORDER[cur]); if (t) t.scrollIntoView(); }
+    else if (cur < 0) fitAll(false); else go(cur);
+  }
+  $('#read').onclick = toggleList;
+  if (PHONE) $('.hint').textContent = 'Tap a step to zoom · drag to move · pinch to zoom';
   addEventListener('beforeprint', () => { setFocus(null); });
 
   /* ---------- build + intro: the sheet swings down from a 3D tilt ---------- */

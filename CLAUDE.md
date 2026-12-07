@@ -31,6 +31,12 @@ Static site, no build step, no dependencies. Plain HTML/CSS/JS that runs from `f
 - Layout/behaviour: `js/pages/onepager.js` (sheet 4050×3120, `LANE_H`, `COL_STEP`, walkthrough order `ORDER`). Look: `css/onepager.css` (print = one A3 landscape page; keep `#sheet` size and the print `scale` in step).
 - Fidelity rule: no shapes beyond the AS-IS flow. Add detail as text, not as boxes.
 
+## Phones
+- `js/core.js` sets `window.PHONE` and `body.phone` when the screen is ≤ 760px wide, or a phone is held sideways (touch screen ≤ 500px tall). Crossing that line reloads the page.
+- Each CSS file ends with a `body.phone …` section (core, pages, flow, onepager). Pages taller than one screen call `phoneScroll()` and scroll normally; fixed panels become stacked blocks.
+- Page scripts branch on `PHONE` only for geometry (ring/fan sizes, vertical metro, panel as bottom sheet, step zoom to full width). Keep new pages working at 390px wide and add a phone rule for any fixed-position element.
+- The one-pager also has **Read as list** (`#list`), the same content as a scrolling page.
+
 ## Adding a new page
 Copy `exceptions.html`, set `data-page` and `data-hue`, point it at a new `js/pages/<name>.js`, and add an entry to `chapters` in `js/data.js` (nav + hub pick it up).
 
@@ -38,10 +44,10 @@ Copy `exceptions.html`, set `data-page` and `data-hue`, point it at a new `js/pa
 ```bash
 node tools/shoot-pages.js index.html part1.html exceptions.html:helix
 ```
-Screenshots go to `tools/shots/` (git-ignored). Look at them, and make sure the script prints `ok` (no JS errors).
+Add `--phone` (or `--phone-land`) to shoot the same pages on an iPhone-sized screen. Screenshots go to `tools/shots/` (git-ignored). Look at them, and make sure the script prints `ok` (no JS errors).
 Keep the site working from `file://` (no ES modules, no fetch of local files).
 
 ## Workflow for change requests
 1. Edit the files above (usually only `js/data.js`).
-2. `node --check` the JS you touched, run the screenshot script, look.
+2. `node --check` the JS you touched, run the screenshot script (desktop and `--phone`), look.
 3. Commit with a plain message describing the change, push to `main`. The live page updates in ~1 minute.

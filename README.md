@@ -16,6 +16,9 @@ Fonts load from Google Fonts when online; it falls back to system fonts offline.
 | changes.html | Six Changes: rotating 3D blocks (change → problem → why) with a "wave" turn-all control |
 | roles.html | Roles & Lead Life: a giant rotating prism (orbiting roles · metro line of stages · pinned assumptions) |
 
+## On a phone
+Every page has a phone layout (portrait or sideways). The pages stack into a normal scrolling page, the map's step panel becomes a bottom sheet (tap its bar to fold it away), and you **pinch to zoom** and drag to move on the maps and the one-pager. The one-pager also has **Read as list**: the whole chart as plain, readable text.
+
 ## Controls on the map pages
 - **→ / Space** next step, **←** back, click the dashed ghost box to reveal the next step
 - **Choices** in the side panel reveal branches; side exits pop off the plane as holograms

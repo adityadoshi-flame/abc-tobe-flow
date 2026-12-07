@@ -17,20 +17,22 @@
   <div class="stagechips"></div>
   <button class="tb" id="next"></button>
   <button class="tb primary" id="play"></button>
+  <button class="tb" id="read"></button>
   <span class="sp"></span>
   <span class="zoomlbl" id="zl"></span>
   <button class="tb" id="print"></button>
 </nav>
 <div id="vp"><div id="sheet"></div></div>
+<main id="list" hidden></main>
 <div class="hint">Click any step to zoom · drag to pan · scroll to zoom · ← → or 1–9 to step · Esc for the whole page</div>
 <script src="js/data.js"></script>
 <script src="js/icons.js"></script>
 <script>
-  document.getElementById('fit').innerHTML = ICON('fit') + 'Whole page';
-  document.getElementById('prev').innerHTML = ICON('prev');
-  document.getElementById('next').innerHTML = ICON('next');
-  document.getElementById('play').innerHTML = ICON('play') + 'Walk through';
-  document.getElementById('print').innerHTML = ICON('print') + 'Print / PDF (A3)';
+  // button labels sit in <span class="tl"> so phones can show the icon alone
+  const lbl = (id, ic, t) => { const b = document.getElementById(id); b.innerHTML = ICON(ic) + (t ? '<span class="tl">' + t + '</span>' : ''); if (t) b.title = t; };
+  lbl('fit', 'fit', 'Whole page'); lbl('prev', 'prev'); lbl('next', 'next'); lbl('play', 'play', 'Walk through');
+  lbl('read', 'layers', 'Read as list'); lbl('print', 'print', 'Print / PDF (A3)');
+  document.getElementById('prev').title = 'Previous step'; document.getElementById('next').title = 'Next step';
 </script>
 <script src="js/pages/onepager.js"></script>
 </body>

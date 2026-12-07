@@ -159,14 +159,22 @@ window.FlowEngine = function (cfg) {
 
   /* ---------- camera ---------- */
   const cam = { x: 600, y: 400, s: .3, rx: 62, rz: -28 }, tgt = { x: 600, y: 400, s: .45, rx: 48, rz: -12 };
-  let panelOpen = false, drag = null, userRot = { rx: 0, rz: 0 };
-  function viewCenterX() { return panelOpen && innerWidth > 900 ? (innerWidth - 440) / 2 : innerWidth / 2; }
+  let panelOpen = false, drag = null, userRot = { rx: 0, rz: 0 }, vcy = innerHeight * .5;
+  const land = () => PHONE && innerWidth > innerHeight; // phone held sideways: the sheet docks on the right instead
+  function viewCenterX() {
+    if (land()) return panelOpen && !panel.classList.contains('mini') ? (panel.getBoundingClientRect().left || innerWidth / 2) / 2 : innerWidth / 2;
+    return panelOpen && innerWidth > 900 && !PHONE ? (innerWidth - 440) / 2 : innerWidth / 2;
+  }
+  // phone: the step panel is a bottom sheet, so the camera aims at the space above it
+  function sheetTop() { return panelOpen && PHONE && !land() && !panel.classList.contains('mini') ? panel.getBoundingClientRect().top || innerHeight * .5 : innerHeight - 70; }
+  function viewCenterY() { return PHONE ? (60 + sheetTop()) / 2 : innerHeight * .5; }
   function setCam(o, keepUser) { Object.assign(tgt, o); if (!keepUser) { userRot.rx = 0; userRot.rz = 0; } }
   function frame() {
     const k = drag ? .35 : .055;
     for (const key in tgt) cam[key] += (tgt[key] - cam[key]) * k;
-    const rx = cam.rx + userRot.rx + MOUSE.ny * -3.5, rz = cam.rz + userRot.rz + MOUSE.nx * 2.5;
-    world.style.transform = 'translate3d(' + viewCenterX() + 'px,' + (innerHeight * .5) + 'px,0) rotateX(' + rx + 'deg) rotateZ(' + rz + 'deg) scale3d(' + cam.s + ',' + cam.s + ',' + cam.s + ') translate3d(' + (-cam.x) + 'px,' + (-cam.y) + 'px,0)';
+    const rx = cam.rx + userRot.rx + (PHONE ? 0 : MOUSE.ny * -3.5), rz = cam.rz + userRot.rz + (PHONE ? 0 : MOUSE.nx * 2.5);
+    vcy += (viewCenterY() - vcy) * .08;
+    world.style.transform = 'translate3d(' + viewCenterX() + 'px,' + vcy + 'px,0) rotateX(' + rx + 'deg) rotateZ(' + rz + 'deg) scale3d(' + cam.s + ',' + cam.s + ',' + cam.s + ') translate3d(' + (-cam.x) + 'px,' + (-cam.y) + 'px,0)';
     world.style.setProperty('--brx', (-rx) + 'deg'); world.style.setProperty('--brz', (-rz) + 'deg');
     tickSparks();
     requestAnimationFrame(frame);
@@ -176,7 +184,7 @@ window.FlowEngine = function (cfg) {
   function fitTo(ids, rx, rz) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     ids.forEach(id => { const b = box(id); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); });
-    const availW = (panelOpen ? innerWidth - 460 : innerWidth) * .82, availH = innerHeight * .62;
+    const availW = PHONE ? (land() && panelOpen ? viewCenterX() * 1.8 : innerWidth * .9) : (panelOpen ? innerWidth - 460 : innerWidth) * .82, availH = PHONE ? (sheetTop() - 70) * .9 : innerHeight * .62;
     const s = Math.min(1.2, availW / (x1 - x0 + 200), availH / ((y1 - y0 + 200) * Math.cos((rx || 40) * Math.PI / 180) + 1));
     setCam({ x: (x0 + x1) / 2 - (x1 - x0) * .07, y: (y0 + y1) / 2 + 40, s: Math.max(.18, s * .7), rx: rx == null ? 40 : rx, rz: rz == null ? -6 : rz });
   }
@@ -186,13 +194,21 @@ window.FlowEngine = function (cfg) {
     fitTo(ids.length ? ids : Object.keys(cfg.nodes), 42, -3); SFX.whoosh();
   }
 
-  /* drag = pan · shift/right-drag = orbit · wheel = zoom */
+  /* drag = pan · shift/right-drag = orbit · wheel = zoom · two fingers = pinch zoom */
+  const touches = new Map(); let pinch = null;
+  const tdist = () => { const p = [...touches.values()]; return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1; };
   stage.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touches.size === 2) { drag = null; pinch = { d: tdist(), s: tgt.s }; return; }
+    }
     if (e.target.closest('.card,.pill,.ghost')) return;
     drag = { x: e.clientX, y: e.clientY, orbit: e.shiftKey || e.button === 2, cx: tgt.x, cy: tgt.y, rx: userRot.rx, rz: userRot.rz };
     stage.classList.add('grab'); stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', e => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && touches.size === 2) { tgt.s = Math.max(.2, Math.min(2.2, pinch.s * tdist() / pinch.d)); return; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (drag.orbit) { userRot.rz = drag.rz + dx * .25; userRot.rx = Math.max(-30, Math.min(30, drag.rx - dy * .2)); }
@@ -202,7 +218,7 @@ window.FlowEngine = function (cfg) {
       tgt.x = drag.cx - (ux * c + uy * s); tgt.y = drag.cy - (-ux * s + uy * c);
     }
   });
-  const endDrag = () => { drag = null; stage.classList.remove('grab'); };
+  const endDrag = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; drag = null; stage.classList.remove('grab'); };
   stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('contextmenu', e => e.preventDefault());
   stage.addEventListener('wheel', e => { e.preventDefault(); tgt.s = Math.max(.2, Math.min(2.2, tgt.s * Math.pow(.999, e.deltaY))); }, { passive: false });
@@ -274,7 +290,7 @@ window.FlowEngine = function (cfg) {
   function renderPanel(i) {
     const S = cfg.steps[i], N = cfg.nodes[S.focus];
     const auto = /register|automatic/i.test(S.role);
-    let h = '<div class="stepno"><b>' + (N.num || '14') + '</b><span>step ' + (i + 1) + ' of ' + cfg.steps.length + ' in this map</span></div>' +
+    let h = (PHONE ? '<button class="sheetgrab" aria-label="Show or hide the step details"><i></i></button>' : '') + '<div class="stepno"><b>' + (N.num || '14') + '</b><span>step ' + (i + 1) + ' of ' + cfg.steps.length + ' in this map</span></div>' +
       '<div class="role ' + (auto ? 'auto' : '') + '">' + ICON(auto ? 'register' : 'people') + S.role + '</div>' +
       '<h2>' + S.title + '</h2><div class="scroll"><p class="body">' + S.body + '</p>';
     if (S.rules) h += '<div class="rules5">' + S.rules.map((r, k) => '<div style="animation-delay:' + (.25 + k * .09) + 's"><i>' + (k + 1) + '</i>' + r + '</div>').join('') + '</div>';
@@ -288,6 +304,7 @@ window.FlowEngine = function (cfg) {
     panel.innerHTML = h;
     panel.querySelectorAll('.choice').forEach(b => b.addEventListener('click', () => choose(i, +b.dataset.k, b)));
     panel.querySelector('[data-act=prev]').onclick = prev;
+    const g = panel.querySelector('.sheetgrab'); if (g) g.onclick = () => { panel.classList.toggle('mini'); SFX.tick(); };
     const nx = panel.querySelector('[data-act=next]'); if (nx) nx.onclick = next;
   }
   function choose(i, k, btn) {
@@ -313,7 +330,7 @@ window.FlowEngine = function (cfg) {
   const bReset = el('button', 'iconbtn', ICON('refresh')); bReset.title = 'Replay from start (R)';
   const bHelp = el('button', 'iconbtn', ICON('drag')); bHelp.title = 'Controls';
   bPlay.onclick = togglePlay; bOver.onclick = overview; bReset.onclick = () => { ST.set('sessionStorage','skipIntro', '1'); location.reload(); };
-  bHelp.onclick = () => toast('Drag to pan · Shift/right-drag to orbit · Scroll to zoom · ← → to step', 'drag');
+  bHelp.onclick = () => toast(PHONE ? 'Drag to pan · pinch to zoom · tap the bar on the panel to fold it away' : 'Drag to pan · Shift/right-drag to orbit · Scroll to zoom · ← → to step', 'drag');
   dock.append(rail, el('i', 'sep'), bPlay, bOver, bReset, bHelp);
   document.body.appendChild(dock);
   function updRail() {
@@ -337,7 +354,7 @@ window.FlowEngine = function (cfg) {
     // camera
     panelOpen = true;
     const [fx, fy] = center(S.focus);
-    setCam({ x: fx, y: fy + 30, s: innerWidth < 1200 ? .78 : .95, rx: 32, rz: rzSeq[i % rzSeq.length] });
+    setCam({ x: fx, y: fy + 30, s: PHONE ? .88 : innerWidth < 1200 ? .78 : .95, rx: 32, rz: rzSeq[i % rzSeq.length] });
     // panel flip
     panel.classList.remove('hidden'); panel.classList.add('swap');
     setTimeout(() => { renderPanel(i); panel.classList.remove('swap'); }, 330);

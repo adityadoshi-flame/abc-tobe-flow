@@ -1,8 +1,9 @@
 /* ROLES & LEAD LIFE — a giant triangular prism: orbit of roles · metro of stages · assumptions */
 (function () {
   const D = TOBE;
+  phoneScroll();
   const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 06 · Who does what</div><h1><em>AI drafts</em>, rules check, people decide</h1>');
-  head.style.top = '74px';
+  if (!PHONE) head.style.top = '74px';
   document.body.appendChild(head); splitWords(head.querySelector('h1'), .15);
 
   const tabs = el('div', 'tabs3 glass');
@@ -10,6 +11,11 @@
   const faces = [];
   let pw = 0, cur = 0;
   function size() {
+    if (PHONE) { // phone: one face at a time, stacked in the page; turning flips the new face in
+      const now = ((cur % 3) + 3) % 3;
+      faces.forEach((f, i) => { f.style.transform = ''; f.classList.toggle('cur', i === now); });
+      prism.style.transform = ''; return;
+    }
     pw = Math.min(innerWidth - 80, 1440); prism.style.setProperty('--pw', pw + 'px');
     const apo = pw / (2 * Math.tan(Math.PI / 3));
     faces.forEach((f, i) => f.style.transform = 'rotateY(' + (i * 120) + 'deg) translateZ(' + apo + 'px)');
@@ -20,11 +26,13 @@
     const b = el('button', i === 0 ? 'on' : '', ICON(['people', 'map', 'flag'][i]) + t); b.onclick = () => turn(i); tabs.appendChild(b);
   });
   document.body.appendChild(tabs);
+  if (PHONE) document.body.insertBefore(tabs, stage);
   function turn(i) {
     // always rotate the short way, continuously
     let d = i - (((cur % 3) + 3) % 3); if (d > 1) d -= 3; if (d < -1) d += 3;
     cur += d; tabs.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
     size(); SFX.whoosh();
+    if (PHONE && d) faces[i].animate([{ transform: 'rotateY(' + (d > 0 ? 70 : -70) + 'deg) translateZ(-80px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' });
     if (i === 1) metroPlay();
   }
   addEventListener('resize', size);
@@ -65,23 +73,23 @@
 
   /* ---------- face 2: metro line ---------- */
   const f2 = faces[1];
-  f2.innerHTML = '<div class="facehead"><div><div class="eyebrow">One fixed set of stages</div><h2>The life of a lead</h2><p>Replaces the mixed status words in today’s tracker. Click any station — or replay the journey.</p></div><button class="btn primary" id="replay">' + ICON('play') + 'Replay journey</button></div>' +
+  f2.innerHTML = '<div class="facehead"><div><div class="eyebrow">One fixed set of stages</div><h2>The life of a lead</h2><p>Replaces the mixed status words in today’s tracker. ' + (PHONE ? 'Tap' : 'Click') + ' any station — or replay the journey.</p></div><button class="btn primary" id="replay">' + ICON('play') + 'Replay journey</button></div>' +
     '<div class="metro"><div class="line"><i></i></div><div class="metrotoken"></div></div><div class="stageinfo glass"><span class="big"></span><p></p></div>';
   const metro = f2.querySelector('.metro'), line = metro.querySelector('.line i'), tok = metro.querySelector('.metrotoken');
   const sInfo = f2.querySelector('.stageinfo');
   const S = D.stages, n = S.length;
   const stations = S.map((s, i) => {
     const st = el('div', 'station', '<div class="st"></div><div class="nm">' + s + '</div>');
-    st.style.left = (i / (n - 1) * 100) + '%'; st.dataset.hot = '1'; st.dataset.cursor = 'stage';
+    st.style[PHONE ? 'top' : 'left'] = (i / (n - 1) * 100) + '%'; st.dataset.hot = '1'; st.dataset.cursor = 'stage';
     st.onclick = () => at(i); metro.appendChild(st); return st;
   });
   const exits = D.sideExits.map(x => {
     const e = el('div', 'exitline ' + x.tone, '<b>' + x.name + '</b>');
-    e.style.left = 'calc(' + ((x.from + .5) / (n - 1) * 100) + '% - 1px)'; metro.appendChild(e); return { e, x };
+    e.style[PHONE ? 'top' : 'left'] = 'calc(' + ((x.from + .5) / (n - 1) * 100) + '% - 1px)'; metro.appendChild(e); return { e, x };
   });
   function at(i) {
     stations.forEach((s, k) => { s.classList.toggle('on', k <= i); s.classList.toggle('cur', k === i); });
-    line.style.width = (i / (n - 1) * 100) + '%'; tok.style.left = (i / (n - 1) * 100) + '%';
+    line.style[PHONE ? 'height' : 'width'] = (i / (n - 1) * 100) + '%'; tok.style[PHONE ? 'top' : 'left'] = (i / (n - 1) * 100) + '%';
     exits.forEach(({ e, x }) => e.classList.toggle('on', i > x.from));
     sInfo.querySelector('.big').textContent = S[i]; sInfo.querySelector('p').textContent = D.stageInfo[S[i]];
     SFX.tick();
@@ -104,9 +112,10 @@
   /* drag the prism to turn it */
   let dragX = null;
   stage.addEventListener('pointerdown', e => { dragX = e.clientX; });
+  addEventListener('pointercancel', () => { dragX = null; });
   addEventListener('pointerup', e => {
     if (dragX == null) return; const dx = e.clientX - dragX; dragX = null;
-    if (Math.abs(dx) > 120) { const now = ((cur % 3) + 3) % 3; turn(((now + (dx < 0 ? 1 : -1)) % 3 + 3) % 3); }
+    if (Math.abs(dx) > (PHONE ? 70 : 120)) { const now = ((cur % 3) + 3) % 3; turn(((now + (dx < 0 ? 1 : -1)) % 3 + 3) % 3); }
   });
   addEventListener('keydown', e => {
     const now = ((cur % 3) + 3) % 3;

@@ -9,6 +9,15 @@
     del(s, k) { try { window[s].removeItem(k); } catch (e) {} }
   };
   const D = window.TOBE;
+  /* PHONE = phone-sized screen (narrow, or a phone held sideways): pages switch to a stacked, scrollable layout (css/core.css → "PHONE") */
+  const mq = matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)');
+  window.PHONE = mq.matches;
+  if (PHONE) document.body.classList.add('phone');
+  // a page whose phone layout is taller than the screen calls this to scroll normally
+  window.phoneScroll = () => { if (PHONE) { document.documentElement.classList.add('scrolls'); document.body.classList.add('scrolls'); } };
+  // crossing the breakpoint (e.g. rotating a tablet) rebuilds the page in the right layout
+  const onMq = () => { if (mq.matches !== PHONE) location.reload(); };
+  if (mq.addEventListener) mq.addEventListener('change', onMq); else if (mq.addListener) mq.addListener(onMq);
   const page = document.body.dataset.page || 'home';
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -77,6 +86,10 @@
   fBtn.onclick = () => { try { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => toast('Full screen is not allowed here — press F11')); } catch (e) { toast('Full screen is not allowed here — press F11'); } };
   tools.append(sBtn, fBtn);
   document.body.appendChild(tools);
+  if (PHONE) {
+    nav.appendChild(el('i', 'sep')); nav.appendChild(sBtn);
+    const on = nav.querySelector('a.on'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2;
+  }
 
   window.addEventListener('keydown', e => {
     if (e.target.matches('input,textarea')) return;
@@ -147,7 +160,7 @@
     DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = Math.round(W * H / 9000);
+    const n = Math.round(W * H / (PHONE ? 14000 : 9000));
     parts = []; for (let i = 0; i < n; i++) parts.push(spawn(true));
   }
   function spawn(any) {
@@ -218,8 +231,8 @@
     const pg = el('div', 'pager');
     const prev = idx > 0 ? D.chapters[idx - 1] : { href: 'index.html', title: 'Hub' };
     const next = idx < D.chapters.length - 1 ? D.chapters[idx + 1] : { href: 'index.html', title: 'Hub' };
-    const a1 = el('a', 'btn glass', ICON('prev') + prev.title); a1.href = prev.href;
-    const a2 = el('a', 'btn glass', next.title + ICON('next')); a2.href = next.href;
+    const a1 = el('a', 'btn glass', ICON('prev') + '<span>' + prev.title + '</span>'); a1.href = prev.href;
+    const a2 = el('a', 'btn glass', '<span>' + next.title + '</span>' + ICON('next')); a2.href = next.href;
     pg.append(a1, a2); document.body.appendChild(pg);
   };
 })();

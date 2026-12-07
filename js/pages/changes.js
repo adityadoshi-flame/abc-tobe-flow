@@ -1,7 +1,8 @@
 /* SIX CHANGES — rotating 3D blocks: change / problem / why / icon */
 (function () {
   const C = TOBE.changes;
-  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 05 · The main changes</div><h1>Six changes, each answering an <em>AS-IS problem</em></h1><p class="sub">Click a block to turn it: the change → the problem it fixes → why this way. Or turn them all at once below.</p>');
+  phoneScroll();
+  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 05 · The main changes</div><h1>Six changes, each answering an <em>AS-IS problem</em></h1><p class="sub">' + (PHONE ? 'Tap' : 'Click') + ' a block to turn it: the change → the problem it fixes → why this way. Or turn them all at once ' + (PHONE ? 'with the switch' : 'below') + '.</p>');
   document.body.appendChild(head); splitWords(head.querySelector('h1'), .15);
 
   const grid = el('div', 'cubes'); document.body.appendChild(grid);
@@ -24,7 +25,7 @@
     let k = 0, rx = 0, ry = 0;
     const set = () => cube.style.transform = 'translateZ(-100px) rotateX(' + (90 * k + rx) + 'deg) rotateY(' + ry + 'deg)';
     set();
-    w.addEventListener('pointermove', e => { const r = w.getBoundingClientRect(); ry = ((e.clientX - r.left) / r.width - .5) * 22; rx = -((e.clientY - r.top) / r.height - .5) * 14; cube.style.transition = 'transform .25s ease-out'; set(); });
+    if (!PHONE) w.addEventListener('pointermove', e => { const r = w.getBoundingClientRect(); ry = ((e.clientX - r.left) / r.width - .5) * 22; rx = -((e.clientY - r.top) / r.height - .5) * 14; cube.style.transition = 'transform .25s ease-out'; set(); });
     w.addEventListener('pointerleave', () => { rx = 0; ry = 0; cube.style.transition = ''; set(); });
     w.onclick = () => { k++; cube.style.transition = ''; set(); SFX.flip(); };
     grid.appendChild(w);
@@ -38,6 +39,7 @@
     bar.appendChild(b);
   });
   document.body.appendChild(bar);
+  if (PHONE) document.body.insertBefore(bar, grid); // phone: the switch sits above the blocks, not over them
   function wave(n) {
     SFX.whoosh();
     cubes.forEach((c, i) => setTimeout(() => {

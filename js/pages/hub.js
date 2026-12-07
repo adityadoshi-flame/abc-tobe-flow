@@ -1,6 +1,7 @@
 /* HUB — hero + draggable 3D carousel of chapter portals */
 (function () {
   const D = TOBE;
+  phoneScroll();
   const hero = el('section', 'hero');
   hero.innerHTML = '<div class="eyebrow">Applying AI in Business · Practical 2 · TO-BE design</div>' +
     '<h1 id="h">ABC Lead Generation: <span class="grad">the new way</span> of working</h1>' +
@@ -25,7 +26,7 @@
   ring.appendChild(el('div', 'floor'));
   const core = el('div', 'core', '<i class="orbit o1"></i><i class="orbit o2"></i><i class="orbit o3"></i><div class="orb"></div><span class="lbl">LEAD</span>');
   ring.appendChild(core);
-  const N = D.chapters.length, R = 400;
+  const N = D.chapters.length, R = PHONE ? 330 : 400, RS = PHONE ? ' scale(.6)' : '';
   const cards = D.chapters.map((c, i) => {
     const a = el('a', 'portal'); a.href = c.href; a.dataset.cursor = 'enter'; a.style.setProperty('--h', c.hue);
     a.innerHTML = '<div class="face"><div class="bigic">' + ICON(c.icon) + '</div><div class="num">' + c.num + '</div><div><h3>' + c.title + '</h3><p>' + c.sub + '</p><span class="go">Enter ' + ICON('next') + '</span></div></div><div class="reflect"></div>';
@@ -43,7 +44,7 @@
       c.style.opacity = (0.35 + 0.65 * (z + 1) / 2).toFixed(2);
       c.style.filter = 'blur(' + Math.max(0, (-z) * 1.4).toFixed(1) + 'px) brightness(' + (0.55 + 0.45 * (z + 1) / 2).toFixed(2) + ')';
     });
-    ring.style.transform = 'translateZ(-' + (R * .55) + 'px) rotateX(' + (tiltX + MOUSE.ny * -5) + 'deg) rotateZ(' + (MOUSE.nx * 1.5) + 'deg)';
+    ring.style.transform = 'translateZ(-' + (R * .55) + 'px) rotateX(' + (tiltX + (PHONE ? 0 : MOUSE.ny * -5)) + 'deg) rotateZ(' + (PHONE ? 0 : MOUSE.nx * 1.5) + 'deg)' + RS;
   }
   (function loop() {
     if (!drag) {
@@ -55,6 +56,7 @@
 
   stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: rot, t: performance.now(), lx: e.clientX }; target = null; });
   addEventListener('pointermove', e => { if (!drag) return; const now = performance.now(); vel = (e.clientX - drag.lx) * .25 / Math.max(8, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now; rot = drag.r + (e.clientX - drag.x) * .25; });
+  addEventListener('pointercancel', () => { drag = null; }); // a vertical swipe on a phone scrolls the page instead
   addEventListener('pointerup', e => {
     if (!drag) return; const moved = Math.abs(e.clientX - drag.x) > 6; drag = null;
     if (moved) { stage.dataset.justDragged = '1'; setTimeout(() => delete stage.dataset.justDragged, 50); }
@@ -76,5 +78,15 @@
     if (e.key === 'ArrowRight') bR.click(); if (e.key === 'ArrowLeft') bL.click();
     if (e.key === 'Enter') { const front = cards[((cur % N) + N) % N]; go(front.getAttribute('href')); }
   });
-  document.body.appendChild(el('div', 'ringhint', ICON('drag') + 'drag or scroll to spin · click a portal to enter'));
+  document.body.appendChild(el('div', 'ringhint', ICON('drag') + (PHONE ? 'swipe sideways to spin · tap a card to open it' : 'drag or scroll to spin · click a portal to enter')));
+  if (PHONE) {
+    // phone: under the ring, a plain list of every chapter, then the principles
+    const list = el('section', 'chlist', '<div class="eyebrow">All chapters</div>');
+    D.chapters.forEach(c => {
+      const a = el('a', 'glass', '<span class="n" style="--h:' + c.hue + '">' + c.num + '</span><span><b>' + c.title + '</b><small>' + c.sub + '</small></span>' + ICON('next'));
+      a.href = c.href; list.appendChild(a);
+    });
+    document.body.appendChild(list);
+    const ps = el('section', 'phoneprinciples', '<div class="eyebrow">Design principles</div>'); ps.appendChild(pr); document.body.appendChild(ps);
+  }
 })();
