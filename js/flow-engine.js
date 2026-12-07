@@ -72,7 +72,7 @@ window.FlowEngine = function (cfg) {
   world.appendChild(plane);
   const laneEls = cfg.lanes.map((L, i) => {
     const d = el('div', 'lane' + (L.kind === 'auto' ? ' auto' : ''),
-      '<div class="lname"><div class="ic">' + ICON(L.icon) + '</div><div><b>' + L.name + '</b><small>' + (L.tag || 'people') + '</small></div></div>');
+      '<div class="lname"><div class="ic">' + ICON(L.icon) + '</div><div><b>' + L.name + '</b><small>' + (L.tag || 'People') + '</small></div></div>');
     Object.assign(d.style, { top: (i * LANEH) + 'px', left: laneLeft + 'px', width: laneW + 'px', height: LANE_IN + 'px' });
     world.appendChild(d);
     setTimeout(() => d.classList.add('in'), 300 + i * 160);
@@ -86,7 +86,7 @@ window.FlowEngine = function (cfg) {
   svg.style.left = -off + 'px'; svg.style.top = -off + 'px';
   svg.setAttribute('viewBox', (-off) + ' ' + (-off) + ' 8000 4000');
   const defs = document.createElementNS(SVGNS, 'defs');
-  const toneCol = { main: '#9fdcff', green: '#4ade80', amber: '#fbbf24', red: '#f87171', muted: '#8aa0c2', portal: '#5eead4' };
+  const toneCol = { main: '#8e8e93', green: '#34c759', amber: '#ff9500', red: '#ff3b30', muted: '#c7c7cc', portal: '#007aff' };
   Object.keys(toneCol).forEach(t => {
     defs.insertAdjacentHTML('beforeend', '<marker id="ar-' + t + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + toneCol[t] + '"/></marker>');
   });
@@ -152,7 +152,7 @@ window.FlowEngine = function (cfg) {
   });
 
   /* ghost + token */
-  const ghost = el('div', 'ghost off', 'click · reveal next'); ghost.dataset.hot = '1'; ghost.dataset.cursor = 'reveal';
+  const ghost = el('div', 'ghost off', 'Click to reveal the next step'); ghost.dataset.hot = '1'; ghost.dataset.cursor = 'reveal';
   ghost.addEventListener('click', e => { e.stopPropagation(); next(); });
   world.appendChild(ghost);
   const token = el('div'); token.id = 'token'; world.appendChild(token);
@@ -225,6 +225,7 @@ window.FlowEngine = function (cfg) {
 
   /* ---------- sparks: particles flowing along visible edges ---------- */
   function addSparks(E) {
+    return; // the plane stays still: arrows already show direction
     const n = Math.max(1, Math.round(E.len / 260));
     for (let i = 0; i < n; i++) {
       const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('r', E.e.dashed ? 3 : 4);
@@ -284,7 +285,7 @@ window.FlowEngine = function (cfg) {
 
   /* ---------- panel ---------- */
   const panel = el('aside', 'panel glass hidden'); document.body.appendChild(panel);
-  const hudTitle = el('div', 'hud-title', '<div class="eyebrow">' + cfg.kicker + '</div><h1>' + cfg.title.replace(/(\w+)$/, '<em>$1</em>') + '</h1>');
+  const hudTitle = el('div', 'hud-title', '<div class="eyebrow">' + cfg.kicker + '</div><h1>' + cfg.title + '</h1>');
   document.body.appendChild(hudTitle);
 
   function renderPanel(i) {
@@ -297,7 +298,7 @@ window.FlowEngine = function (cfg) {
     if (S.chips) h += '<div class="chips">' + S.chips.map((c, k) => '<span class="chip" style="animation-delay:' + (.3 + k * .08) + 's">' + c + '</span>').join('') + '</div>';
     if (S.choices) h += '<div class="choices"><div class="lbl">' + ICON('branch') + 'Explore the paths</div>' +
       S.choices.map((c, k) => '<button class="choice tone-' + c.tone + '" data-k="' + k + '"><i class="dot"></i><div><b>' + c.label + '</b><small>' + c.note + '</small></div></button>').join('') + '</div>';
-    if (S.before) h += '<div class="before"><b>AS-IS · before</b>' + S.before + '</div>';
+    if (S.before) h += '<div class="before"><b>Before, in the AS-IS</b>' + S.before + '</div>';
     h += '</div><div class="navrow"><button class="btn" data-act="prev" ' + (i === 0 ? 'disabled' : '') + '>' + ICON('prev') + 'Back</button>' +
       (i < cfg.steps.length - 1 ? '<button class="btn primary" data-act="next">Next step' + ICON('next') + '</button>'
         : '<a class="btn primary" href="' + (cfg.nextHref || 'index.html') + '">' + (cfg.nextLabel || 'Continue') + ICON('next') + '</a>') + '</div>';
@@ -322,7 +323,7 @@ window.FlowEngine = function (cfg) {
   const dock = el('div', 'dock glass'); const rail = el('div', 'rail');
   cfg.steps.forEach((s, i) => {
     if (i) rail.appendChild(el('i', 'bar'));
-    const b = el('button', '', '<i></i><span>' + (cfg.nodes[s.focus].num || '') + ' · ' + s.title + '</span>');
+    const b = el('button', '', '<i></i><span>' + (cfg.nodes[s.focus].num ? cfg.nodes[s.focus].num + '. ' : '') + s.title + '</span>');
     b.onclick = () => { if (i <= maxStep + 1) goto(i); }; rail.appendChild(b);
   });
   const bPlay = el('button', 'iconbtn', ICON('play')); bPlay.title = 'Autoplay (P)';
@@ -330,7 +331,7 @@ window.FlowEngine = function (cfg) {
   const bReset = el('button', 'iconbtn', ICON('refresh')); bReset.title = 'Replay from start (R)';
   const bHelp = el('button', 'iconbtn', ICON('drag')); bHelp.title = 'Controls';
   bPlay.onclick = togglePlay; bOver.onclick = overview; bReset.onclick = () => { ST.set('sessionStorage','skipIntro', '1'); location.reload(); };
-  bHelp.onclick = () => toast(PHONE ? 'Drag to pan · pinch to zoom · tap the bar on the panel to fold it away' : 'Drag to pan · Shift/right-drag to orbit · Scroll to zoom · ← → to step', 'drag');
+  bHelp.onclick = () => toast(PHONE ? 'Drag to pan, pinch to zoom, tap the bar on the panel to fold it away' : 'Drag to pan, Shift/right-drag to orbit, scroll to zoom, ← → to step', 'drag');
   dock.append(rail, el('i', 'sep'), bPlay, bOver, bReset, bHelp);
   document.body.appendChild(dock);
   function updRail() {
@@ -388,19 +389,11 @@ window.FlowEngine = function (cfg) {
   }
 
   /* ---------- finale ---------- */
-  const fin = el('div', 'finale', '<div class="msg glass"><div class="eyebrow">map complete</div><h2>' + cfg.finTitle + '</h2><p>' + cfg.finText + '</p><div class="row"><button class="btn" data-act="ov">' + ICON('eye') + 'See the whole map</button><a class="btn primary" href="' + cfg.nextHref + '">' + cfg.nextLabel + ICON('next') + '</a></div></div>');
+  const fin = el('div', 'finale', '<div class="msg glass thick"><div class="done">' + ICON('check') + '</div><div class="eyebrow">Map complete</div><h2>' + cfg.finTitle + '</h2><p>' + cfg.finText + '</p><div class="row"><button class="btn" data-act="ov">' + ICON('eye') + 'See the whole map</button><a class="btn primary" href="' + cfg.nextHref + '">' + cfg.nextLabel + ICON('next') + '</a></div></div>');
   document.body.appendChild(fin);
   fin.querySelector('[data-act=ov]').onclick = () => { fin.classList.remove('show'); panelOpen = false; panel.classList.add('hidden'); setTimeout(overview, 50); };
   function finale() {
     fin.classList.add('show'); SFX.good();
-    const cols = ['#5eead4', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa', '#4ade80'];
-    for (let i = 0; i < 90; i++) {
-      const c = el('i', 'confetti'); c.style.background = cols[i % cols.length]; document.body.appendChild(c);
-      const a = Math.random() * Math.PI * 2, v = 200 + Math.random() * 480;
-      c.animate([{ transform: 'translate(0,0) rotate3d(1,1,0,0deg)', opacity: 1 },
-        { transform: 'translate(' + Math.cos(a) * v + 'px,' + (Math.sin(a) * v + 280) + 'px) rotate3d(1,.4,.2,' + (720 + Math.random() * 720) + 'deg)', opacity: 0 }],
-        { duration: 1800 + Math.random() * 1200, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => c.remove();
-    }
   }
   fin.addEventListener('click', e => { if (e.target === fin) fin.classList.remove('show'); });
 
@@ -417,9 +410,9 @@ window.FlowEngine = function (cfg) {
 
   /* ---------- intro ---------- */
   const intro = el('div', 'intro', '<div class="box"><div class="eyebrow">' + cfg.kicker + '</div><h1>' + cfg.introTitle + '</h1><p>' + cfg.introText + '</p>' +
-    '<div class="legend"><span><i style="background:linear-gradient(160deg,#19c7b1,#0e7c74)"></i>Runs automatically</span><span><i style="background:#eef4fc"></i>A person acts</span><span><i style="border:2.5px solid #f59e0b"></i>Decision point</span><span><i style="border:1.5px solid #f87171;border-radius:10px"></i>Hologram = side exit</span></div>' +
+    '<div class="legend"><span><i style="background:#30b0c7"></i>Runs automatically</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px rgba(60,60,67,.2)"></i>A person acts</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2.5px #ff9500"></i>Decision point</span><span><i style="background:rgba(255,59,48,.12);box-shadow:inset 0 0 0 1.5px #ff3b30;border-radius:10px"></i>Floating card: a side exit</span></div>' +
     '<button class="btn primary startbtn" data-cursor="begin">' + ICON('play') + 'Begin the walkthrough</button>' +
-    '<div class="keys"><span><b class="kbd">→</b> next</span><span><b class="kbd">←</b> back</span><span><b class="kbd">O</b> overview</span><span><b class="kbd">P</b> autoplay</span><span><b class="kbd">drag</b> pan · <b class="kbd">shift</b> orbit</span></div></div>');
+    '<div class="keys"><span><b class="kbd">→</b> next</span><span><b class="kbd">←</b> back</span><span><b class="kbd">O</b> overview</span><span><b class="kbd">P</b> autoplay</span><span><b class="kbd">drag</b> pan</span><span><b class="kbd">shift</b> orbit</span></div></div>');
   document.body.appendChild(intro);
   intro.querySelector('.startbtn').onclick = start;
   function start() {

@@ -19,7 +19,7 @@
 
   /* ---------- header, principles ---------- */
   sheet.insertAdjacentHTML('beforeend',
-    '<header class="ph"><div><div class="kick">TO-BE design · one-page view</div><h1>' + D.title + '</h1><p>' + D.subtitle + '</p></div>' +
+    '<header class="ph"><div><div class="kick">TO-BE design on one page</div><h1>' + D.title + '</h1><p>' + D.subtitle + '</p></div>' +
     '<div class="legend"><span class="lt">How to read each step</span>' +
     '<span><i style="background:var(--fricbg);border:2px solid var(--fric)"></i>AS-IS friction</span>' +
     '<span><i style="background:var(--aibg);border:2px solid var(--ai)"></i>AI assist (drafts only)</span>' +
@@ -62,7 +62,7 @@
   const N = {};
   D.notes.forEach(([id, col]) => {
     const s = S[id].s;
-    const n = el('div', 'note', '<div class="nt">Step ' + s.num + ' · ' + s.title + ' — TO-BE detail</div>' + rows(s));
+    const n = el('div', 'note', '<div class="nt">Step ' + s.num + ': ' + s.title + '</div>' + rows(s));
     n.style.setProperty('--lc', laneColor(s.lane)); n.style.left = colX(col) + 'px'; n.dataset.id = id;
     sheet.appendChild(n); N[id] = { d: n, col };
   });
@@ -108,8 +108,8 @@
   }
   const wires = {};
   function draw() {
-    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>' +
-      '<marker id="ahl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f59e0b"/></marker></defs>';
+    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8e8e93"/></marker>' +
+      '<marker id="ahl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#007aff"/></marker></defs>';
     D.flow.forEach(([a, b, lab]) => {
       let pts;
       if (S[b].s.kind === 'drop') pts = [port(a, 'b'), port(b, 't')];
@@ -123,7 +123,7 @@
       if (lab) {
         const A = pts[0], yes = lab === 'Yes';
         const tx = yes ? A[0] + 6 : A[0] + 14, ty = yes ? A[1] - 12 : A[1] + 26;
-        svg.insertAdjacentHTML('beforeend', '<text class="wl" x="' + tx + '" y="' + ty + '" fill="' + (yes ? '#047857' : '#be123c') + '">' + lab + '</text>');
+        svg.insertAdjacentHTML('beforeend', '<text class="wl" x="' + tx + '" y="' + ty + '" fill="' + (yes ? '#248a3d' : '#d70015') + '">' + lab + '</text>');
       }
       wires[b] = (wires[b] || []).concat(['w-' + a + '-' + b]);
     });
@@ -247,7 +247,7 @@
 
   /* ---------- "Read as list": the same content as a plain scrolling page (handy on phones) ---------- */
   const list = $('#list');
-  list.innerHTML = '<header><div class="kick">TO-BE design · one-page view</div><h1>' + D.title + '</h1><p>' + D.subtitle + '</p><div class="fid">' + ICON('check') + '<span><b>Flowchart fidelity:</b> ' + D.fidelity + '</span></div></header>' +
+  list.innerHTML = '<header><div class="kick">TO-BE design on one page</div><h1>' + D.title + '</h1><p>' + D.subtitle + '</p><div class="fid">' + ICON('check') + '<span><b>Flowchart fidelity:</b> ' + D.fidelity + '</span></div></header>' +
     '<h2>Non-negotiable principles</h2><div class="lp">' + D.principles.map(p => '<div class="pr"><div class="ic">' + ICON(p.icon) + '</div><div><b>' + p.t + '</b><p>' + p.d + '</p></div></div>').join('') + '</div>' +
     '<h2>The flow, step by step</h2>' +
     ORDER.map(id => {
@@ -265,7 +265,7 @@
     else if (cur < 0) fitAll(false); else go(cur);
   }
   $('#read').onclick = toggleList;
-  if (PHONE) $('.hint').textContent = 'Tap a step to zoom · drag to move · pinch to zoom';
+  if (PHONE) $('.hint').textContent = 'Tap a step to zoom. Drag to move, pinch to zoom.';
   addEventListener('beforeprint', () => { setFocus(null); });
 
   /* ---------- build + intro: the sheet swings down from a 3D tilt ---------- */

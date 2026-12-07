@@ -1,6 +1,6 @@
 /* ==========================================================
    CORE — shared shell for every page
-   nav · living background · cursor · shutters · sound · tilt
+   glass filters · liquid lens · nav · page fade · sound · helpers
    ========================================================== */
 (function () {
   window.ST = {
@@ -58,35 +58,99 @@
   })();
   window.SFX = SFX;
 
-  /* ---------------- AMBIENT LAYERS ---------------- */
-  document.body.prepend(el('canvas', '', null)); document.body.firstChild.id = 'bg-canvas';
-  document.body.appendChild(el('div', 'vignette'));
-  document.body.appendChild(el('div', 'grain'));
+  /* ---------------- LIQUID GLASS: refraction filters (Chromium) ----------------
+     A displacement map that is neutral in the middle and pushes inward at the edges,
+     stretched over each glass surface, bends what is behind it like the rim of a lens.
+     Safari and Firefox ignore url() in backdrop-filter, so they keep the plain frosted glass. */
+  const mapX = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><linearGradient id='g'><stop offset='0' stop-color='%23ff0000'/><stop offset='.05' stop-color='%23d00000'/><stop offset='.16' stop-color='%23800000'/><stop offset='.84' stop-color='%23800000'/><stop offset='.95' stop-color='%23300000'/><stop offset='1' stop-color='%23000000'/></linearGradient><rect width='100' height='100' fill='url(%23g)'/></svg>";
+  const mapY = mapX.replace(/ff0000/, '00ff00').replace(/d00000/, '00d000').replace(/800000/g, '008000').replace(/300000/, '003000').replace("<linearGradient id='g'>", "<linearGradient id='g' x2='0' y2='1'>");
+  const filt = (id, scale) => '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+    '<feImage href="data:image/svg+xml;utf8,' + mapX + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mx"/>' +
+    '<feImage href="data:image/svg+xml;utf8,' + mapY + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="my"/>' +
+    '<feComposite in="mx" in2="my" operator="arithmetic" k2="1" k3="1" result="map"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + scale + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
+  document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true">' + filt('lg-bend', 26) + filt('lg-lens', 14) + '</svg>');
+  if (window.chrome && !/Firefox/.test(navigator.userAgent)) document.documentElement.classList.add('refract');
+
+  /* the light: one specular glint shared by every glass surface follows the pointer */
+  window.MOUSE = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0 };
+  const root = document.documentElement.style;
+  addEventListener('pointermove', e => {
+    MOUSE.x = e.clientX; MOUSE.y = e.clientY; MOUSE.nx = e.clientX / innerWidth * 2 - 1; MOUSE.ny = e.clientY / innerHeight * 2 - 1;
+    root.setProperty('--px', e.clientX + 'px'); root.setProperty('--py', e.clientY + 'px');
+  }, { passive: true });
+
+  /* ---------------- LIQUID LENS ----------------
+     lens(group) puts a glass drop behind the selected item of a group of buttons/links.
+     Moving it stretches the drop across both items, then lets it settle (like a drop of water).
+     autoLens(group, sel) follows whichever item carries class "on". */
+  window.lens = function (group, opts) {
+    opts = opts || {};
+    if (getComputedStyle(group).position === 'static') group.style.position = 'relative';
+    group.classList.add('lensgroup');
+    const L = el('i', 'lens' + (opts.tint ? ' tint' : '')); group.prepend(L);
+    let cur = null, target = null;
+    const rect = t => ({ x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight });
+    const place = r => Object.assign(L.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+    function to(t, instant) {
+      target = t;
+      if (!t) { L.classList.remove('on'); cur = null; return; }
+      const b = rect(t);
+      if (!cur || instant || !L.classList.contains('on')) { place(b); L.classList.add('on'); cur = b; return; }
+      const a = cur, x0 = Math.min(a.x, b.x), x1 = Math.max(a.x + a.w, b.x + b.w);
+      L.animate([
+        { left: a.x + 'px', top: a.y + 'px', width: a.w + 'px', height: a.h + 'px' },
+        { left: x0 + 'px', top: (a.y + b.y) / 2 + 3 + 'px', width: (x1 - x0) + 'px', height: (a.h + b.h) / 2 - 6 + 'px', offset: .42 },
+        { left: b.x - 2 + 'px', top: b.y + 'px', width: b.w + 4 + 'px', height: b.h + 'px', offset: .78 },
+        { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' }
+      ], { duration: 560, easing: 'cubic-bezier(.32,.72,0,1)' });
+      place(b); cur = b;
+    }
+    addEventListener('resize', () => { if (target) { cur = null; to(target, true); } });
+    return { to };
+  };
+  window.autoLens = function (group, sel, opts) {
+    const api = lens(group, opts);
+    const sync = instant => api.to(group.querySelector(sel + '.on'), instant);
+    new MutationObserver(() => sync(false)).observe(group, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    requestAnimationFrame(() => sync(true));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sync(true));
+    return api;
+  };
 
   /* ---------------- NAV ---------------- */
   const brand = el('a', 'brand', '<img src="assets/logo.svg" alt=""><div><b>ABC Lead Generation</b><span>TO-BE flow</span></div>');
   brand.href = 'index.html'; brand.dataset.nav = '1';
   document.body.appendChild(brand);
 
-  const nav = el('nav', 'topnav');
+  const nav = el('nav', 'topnav glass');
   nav.appendChild(Object.assign(el('a', page === 'home' ? 'on' : '', ICON('home') + '<span class="lbl">Hub</span>'), { href: 'index.html' }));
   nav.appendChild(el('i', 'sep'));
   D.chapters.forEach(c => {
-    const a = el('a', page === c.id ? 'on' : '', '<span class="n">' + c.num + '</span><span class="lbl">' + c.title + '</span>');
+    const a = el('a', page === c.id ? 'on' : '', '<span class="n">' + (+c.num) + '</span><span class="lbl">' + c.title + '</span>');
     a.href = c.href; nav.appendChild(a);
   });
   document.body.appendChild(nav);
 
   const tools = el('div', 'tools');
-  const sBtn = el('button', 'iconbtn' + (SFX.on ? ' on' : ''), SFX.on ? ICON('sound') : ICON('mute'));
+  const sBtn = el('button', 'iconbtn glass' + (SFX.on ? ' on' : ''), SFX.on ? ICON('sound') : ICON('mute'));
   sBtn.title = 'Sound (M)';
   sBtn.onclick = () => { const on = SFX.toggle(); sBtn.classList.toggle('on', on); sBtn.innerHTML = on ? ICON('sound') : ICON('mute'); toast(on ? 'Sound on' : 'Sound off'); };
-  const fBtn = el('button', 'iconbtn', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
+  const fBtn = el('button', 'iconbtn glass', '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>');
   fBtn.title = 'Full screen (F)';
   fBtn.onclick = () => { try { const r = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(() => toast('Full screen is not allowed here — press F11')); } catch (e) { toast('Full screen is not allowed here — press F11'); } };
   tools.append(sBtn, fBtn);
   document.body.appendChild(tools);
+  // the lens sits on the current chapter; on a desktop it follows the pointer and settles back
+  const navLens = lens(nav), navOn = nav.querySelector('a.on');
+  requestAnimationFrame(() => navLens.to(navOn, true));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => navLens.to(navOn, true));
+  if (!PHONE) {
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('pointerenter', () => navLens.to(a)));
+    nav.addEventListener('pointerleave', () => navLens.to(navOn));
+  }
   if (PHONE) {
+    sBtn.classList.remove('glass');
     nav.appendChild(el('i', 'sep')); nav.appendChild(sBtn);
     const on = nav.querySelector('a.on'); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2;
   }
@@ -104,18 +168,16 @@
     clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200);
   };
 
-  /* ---------------- SHUTTER TRANSITIONS ---------------- */
-  const sh = el('div', 'shutters'); for (let i = 0; i < 10; i++) { const s = el('i'); s.style.transitionDelay = (i * 0.035) + 's'; sh.appendChild(s); }
-  sh.appendChild(el('div', 'mark', '<img src="assets/logo.svg" alt=""><span>loading flow</span>'));
-  document.body.appendChild(sh);
-  if (ST.get('sessionStorage','tobe-shut') === '1') {
-    sh.classList.add('closed', 'instant');
-    requestAnimationFrame(() => requestAnimationFrame(() => { sh.classList.remove('instant'); sh.classList.remove('closed'); }));
-    ST.del('sessionStorage','tobe-shut');
+  /* ---------------- PAGE CHANGE: a short fade, nothing more ---------------- */
+  const fade = el('div', 'fade'); document.body.appendChild(fade);
+  if (ST.get('sessionStorage', 'tobe-shut') === '1') {
+    fade.classList.add('on', 'instant');
+    requestAnimationFrame(() => requestAnimationFrame(() => fade.classList.remove('on', 'instant')));
+    ST.del('sessionStorage', 'tobe-shut');
   }
   window.go = function (href) {
-    SFX.whoosh(); ST.set('sessionStorage','tobe-shut', '1');
-    sh.classList.add('closed'); setTimeout(() => { location.href = href; }, 720);
+    SFX.whoosh(); ST.set('sessionStorage', 'tobe-shut', '1');
+    fade.classList.add('on'); setTimeout(() => { location.href = href; }, 300);
   };
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
@@ -123,106 +185,38 @@
     const h = a.getAttribute('href'); if (!h || h.startsWith('#') || h.startsWith('http')) return;
     e.preventDefault(); go(h);
   });
-  window.addEventListener('pageshow', e => { if (e.persisted) sh.classList.remove('closed'); });
+  window.addEventListener('pageshow', e => { if (e.persisted) fade.classList.remove('on'); });
 
-  /* ---------------- CURSOR ---------------- */
-  const dot = el('div', 'cur-dot'), ring = el('div', 'cur-ring'), lab = el('div', 'cur-label');
-  document.body.append(dot, ring, lab);
-  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-  window.MOUSE = { x: mx, y: my, nx: 0, ny: 0 };
-  addEventListener('pointermove', e => {
-    mx = e.clientX; my = e.clientY;
-    MOUSE.x = mx; MOUSE.y = my; MOUSE.nx = mx / innerWidth * 2 - 1; MOUSE.ny = my / innerHeight * 2 - 1;
-    dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)';
-    const hot = e.target.closest && e.target.closest('a,button,[data-hot]');
-    ring.classList.toggle('hot', !!hot);
-    const l = hot && hot.dataset && hot.dataset.cursor;
-    lab.textContent = l || ''; lab.classList.toggle('show', !!l);
-  }, { passive: true });
-  addEventListener('pointerdown', e => {
-    ring.classList.add('down');
-    const c = el('div', 'click-ring'); c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px';
-    document.body.appendChild(c); setTimeout(() => c.remove(), 700);
-  });
-  addEventListener('pointerup', () => ring.classList.remove('down'));
-  (function loop() {
-    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-    ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)';
-    lab.style.left = rx + 'px'; lab.style.top = ry + 'px';
-    requestAnimationFrame(loop);
-  })();
-
-  /* ---------------- LIVING BACKGROUND: flow-field particles ---------------- */
-  const cv = $('#bg-canvas'), cx = cv.getContext('2d');
-  let W, H, DPR, parts = [];
-  const hue = parseFloat(document.body.dataset.hue || 172);
-  function resize() {
-    DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = Math.round(W * H / (PHONE ? 14000 : 9000));
-    parts = []; for (let i = 0; i < n; i++) parts.push(spawn(true));
-  }
-  function spawn(any) {
-    return { x: Math.random() * W, y: Math.random() * H, z: Math.random() * .9 + .1, life: any ? Math.random() * 400 : 0, max: 300 + Math.random() * 300, h: hue + (Math.random() * 60 - 30) };
-  }
-  function field(x, y, t) {
-    return Math.sin(x * 0.0021 + t * 0.00015) * 1.3 + Math.cos(y * 0.0027 - t * 0.0001) * 1.1 + Math.sin((x + y) * 0.0009) * .6;
-  }
-  addEventListener('resize', resize); resize();
-  let T0 = performance.now();
-  (function draw(now) {
-    const t = now - T0;
-    cx.fillStyle = 'rgba(5,10,20,0.16)'; cx.fillRect(0, 0, W, H);
-    cx.globalCompositeOperation = 'lighter';
-    for (const p of parts) {
-      const a = field(p.x, p.y, t);
-      let vx = Math.cos(a) * 0.9 * p.z + 0.35 * p.z, vy = Math.sin(a) * 0.9 * p.z;
-      const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
-      if (d2 < 26000) { const f = (1 - d2 / 26000) * 2.4; vx += dx / Math.sqrt(d2 + 1) * f; vy += dy / Math.sqrt(d2 + 1) * f; }
-      const ox = p.x, oy = p.y; p.x += vx; p.y += vy; p.life++;
-      const k = Math.sin(Math.PI * Math.min(1, p.life / p.max));
-      cx.strokeStyle = 'hsla(' + p.h + ',85%,' + (55 + p.z * 20) + '%,' + (0.5 * k * p.z) + ')';
-      cx.lineWidth = p.z * 1.6;
-      cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(p.x, p.y); cx.stroke();
-      if (p.life > p.max || p.x > W + 10 || p.x < -10 || p.y < -10 || p.y > H + 10) Object.assign(p, spawn(false), { x: Math.random() < .5 ? -5 : Math.random() * W, y: Math.random() * H });
-    }
-    cx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(draw);
-  })(T0);
-
-  /* ---------------- 3D TILT helper ---------------- */
+  /* ---------------- helpers kept for the page scripts ---------------- */
+  // tilt: a gentle parallax, used only where a card is the thing you pick up (hub chapters)
   window.tilt = function (node, max, opts) {
-    max = max || 12; opts = opts || {};
-    let raf = 0, tx = 0, ty = 0, cx2 = 0, cy2 = 0, hover = false;
-    node.style.transformStyle = 'preserve-3d';
+    if (!opts || !opts.keep || PHONE) return;
+    let raf = 0, tx = 0, ty = 0, cx2 = 0, cy2 = 0;
     node.addEventListener('pointermove', e => {
       const r = node.getBoundingClientRect();
       tx = ((e.clientY - r.top) / r.height - .5) * -2 * max; ty = ((e.clientX - r.left) / r.width - .5) * 2 * max;
-      node.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100) + '%');
-      node.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100) + '%');
-      hover = true; if (!raf) raf = requestAnimationFrame(step);
+      if (!raf) raf = requestAnimationFrame(step);
     });
-    node.addEventListener('pointerleave', () => { tx = 0; ty = 0; hover = false; if (!raf) raf = requestAnimationFrame(step); });
+    node.addEventListener('pointerleave', () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(step); });
     function step() {
       cx2 += (tx - cx2) * .14; cy2 += (ty - cy2) * .14;
       node.style.setProperty('--rx', cx2.toFixed(2) + 'deg'); node.style.setProperty('--ry', cy2.toFixed(2) + 'deg');
       if (Math.abs(tx - cx2) > .05 || Math.abs(ty - cy2) > .05) raf = requestAnimationFrame(step); else raf = 0;
     }
   };
+  // headlines are no longer split into animated words; kept so page scripts need no change
+  window.splitWords = function () {};
 
-  /* ---------------- word split helper ---------------- */
-  window.splitWords = function (node, delay) {
-    const words = node.innerHTML.split(/(\s+|<br>)/);
-    node.innerHTML = '';
-    node.classList.add('split-in');
-    let i = 0;
-    words.forEach(w => {
-      if (w === '<br>') { node.appendChild(el('br')); return; }
-      if (!w.trim()) { node.appendChild(document.createTextNode(' ')); return; }
-      const s = el('span', '', w); s.style.animationDelay = ((delay || 0) + i++ * 0.07) + 's'; node.appendChild(s);
-    });
-  };
+  // segmented controls on the pages get a liquid lens once the page has built them
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.filters, .layoutsw, .wavebar, .tabs3').forEach(g => { g.classList.add('glass'); autoLens(g, 'button'); });
+    // controls sit just under the page title, whatever its height
+    const ph = document.querySelector('body > .pagehead');
+    if (ph && !PHONE) {
+      const mark = () => document.documentElement.style.setProperty('--hb', (ph.offsetTop + ph.offsetHeight) + 'px');
+      mark(); addEventListener('resize', mark); document.fonts && document.fonts.ready.then(mark);
+    }
+  });
 
   /* ---------------- chapter pager ---------------- */
   window.addPager = function () {

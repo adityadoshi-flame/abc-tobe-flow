@@ -2,7 +2,7 @@
 (function () {
   const X = TOBE.exceptions;
   phoneScroll();
-  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 03 · Exceptions</div><h1>Every exception has a <em>rule</em>, not an email thread</h1><p class="sub">Pick a card — the scenario most likely to break the process today — and flip it to see the TO-BE answer.</p>');
+  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 3</div><h1>Every exception has a rule, not an email thread</h1><p class="sub">Pick a card for a case that breaks the process today, then flip it to see the TO-BE answer.</p>');
   document.body.appendChild(head); splitWords(head.querySelector('h1'), .15);
 
   const owners = ['All', 'Register', 'Manager', 'DQ', 'Sales', 'Analyst'];
@@ -13,7 +13,7 @@
   const stage = el('div', 'deckstage'), wrap = el('div', 'deckwrap'); stage.appendChild(wrap); document.body.appendChild(stage);
   const cards = X.map((x, i) => {
     const c = el('div', 'rcard'); c.dataset.hot = '1'; c.dataset.cursor = 'flip';
-    c.innerHTML = '<div class="in"><span class="n">IF · ' + String(i + 1).padStart(2, '0') + '</span><div class="ic">' + ICON(x.icon) + '</div><h4>' + x.k + '</h4><div class="own"><span>Owner</span><i>' + x.o + '</i></div></div><div class="bk"></div>';
+    c.innerHTML = '<div class="in"><span class="n">Exception ' + (i + 1) + '</span><div class="ic">' + ICON(x.icon) + '</div><h4>' + x.k + '</h4><div class="own"><span>Owner</span><i>' + x.o + '</i></div></div><div class="bk"></div>';
     c.onclick = () => openCard(i, c);
     wrap.appendChild(c); tilt(c.querySelector('.in'), 12);
     return c;
@@ -76,7 +76,7 @@
   function openCard(i, c) {
     if (stage.dataset.dragged) return;
     const x = X[i]; open = i; flipped = false;
-    inner.innerHTML = '<div class="side front"><span class="lbl">If this happens… · ' + String(i + 1).padStart(2, '0') + '</span><div class="bigicon">' + ICON(x.icon) + '</div><h3>' + x.k + '</h3><div class="tapnote">' + ICON('refresh') + (PHONE ? 'Tap' : 'Click') + ' the card to flip it</div></div>' +
+    inner.innerHTML = '<div class="side front"><span class="lbl">Exception ' + (i + 1) + ', if this happens' + '</span><div class="bigicon">' + ICON(x.icon) + '</div><h3>' + x.k + '</h3><div class="tapnote">' + ICON('refresh') + (PHONE ? 'Tap' : 'Click') + ' the card to flip it</div></div>' +
       '<div class="side back"><button class="iconbtn closer">' + ICON('x') + '</button><span class="lbl">…the TO-BE process does this</span><div class="bigicon">' + ICON('check') + '</div><h3>' + x.r + '</h3>' +
       '<div class="ownerbadge">' + ICON(ownerIcon(x.o)) + '<div><small>Owner</small><b>' + x.o + '</b></div></div></div>';
     const r = c.getBoundingClientRect(), W = fc.offsetWidth || 420;

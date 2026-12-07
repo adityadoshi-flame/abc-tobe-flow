@@ -2,8 +2,7 @@
 (function () {
   const D = TOBE;
   phoneScroll();
-  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 06 · Who does what</div><h1><em>AI drafts</em>, rules check, people decide</h1>');
-  if (!PHONE) head.style.top = '74px';
+  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 6</div><h1>AI drafts, rules check, people decide</h1>');
   document.body.appendChild(head); splitWords(head.querySelector('h1'), .15);
 
   const tabs = el('div', 'tabs3 glass');
@@ -39,7 +38,7 @@
 
   /* ---------- face 1: orbiting roles ---------- */
   const f1 = faces[0];
-  f1.innerHTML = '<div class="orbitscene"><div class="orbitplane"><div class="track"></div><div class="sun"><div class="bb2"><div>ONE<br>LEAD<br>RECORD</div></div></div><div class="spin"></div></div></div><div class="roleinfo"></div>';
+  f1.innerHTML = '<div class="orbitscene"><div class="orbitplane"><div class="track"></div><div class="sun"><div class="bb2"><div>One lead<br>record</div></div></div><div class="spin"></div></div></div><div class="roleinfo"></div>';
   const spin = f1.querySelector('.spin'), info = f1.querySelector('.roleinfo');
   const planets = D.roles.map((r, i) => {
     const p = el('div', 'planet'); p.style.setProperty('--c', r.color);
@@ -63,13 +62,11 @@
     sel = i; const r = D.roles[i]; SFX.pop();
     planets.forEach((p, k) => p.classList.toggle('sel', k === i));
     info.style.setProperty('--c', r.color);
-    info.innerHTML = '<div class="eyebrow" style="color:' + r.color + '">role ' + (i + 1) + ' of 3</div><h2>' + ICON(r.icon) + r.name + '</h2><ul>' + r.items.map((t, k) => '<li style="animation-delay:' + (k * .07) + 's">' + t + '</li>').join('') + '</ul>' +
+    info.innerHTML = '<div class="eyebrow" style="color:' + r.color + '">Role ' + (i + 1) + ' of 3</div><h2>' + ICON(r.icon) + r.name + '</h2><ul>' + r.items.map((t, k) => '<li style="animation-delay:' + (k * .07) + 's">' + t + '</li>').join('') + '</ul>' +
       '<p class="note">' + ['Nothing AI drafts is used until a person confirms it.', 'Checks that are the same every time are done by the system.', 'The Manager still approves every lead before it reaches Sales.'][i] + '</p>';
-    info.animate([{ opacity: 0, transform: 'translateX(40px) rotateY(-20deg)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.22,1,.36,1)' });
+    info.animate([{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   pick(0);
-  let auto = setInterval(() => pick((sel + 1) % 3), 5200);
-  f1.addEventListener('pointerdown', () => { clearInterval(auto); });
 
   /* ---------- face 2: metro line ---------- */
   const f2 = faces[1];

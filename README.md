@@ -28,7 +28,8 @@ Every page has a phone layout (portrait or sideways). The pages stack into a nor
 ## Files
 - `css/core.css` shared shell · `css/flow.css` 3D flowchart stage · `css/pages.css` other pages
 - `js/data.js` **all content** (edit text here) · `js/flow-engine.js` the flowchart engine
-- `js/core.js` nav, particle background, cursor, shutter transitions, sound · `js/icons.js` icon set
+- `js/core.js` nav, Liquid Glass refraction + liquid lens, page fade, sound; `js/icons.js` icon set
+- `DESIGN.md` the design system (Apple Liquid Glass: colours, type, glass rules)
 - `js/pages/*.js` per-page interactions · `assets/` logo, grid and grain textures
 
 ## Changing it

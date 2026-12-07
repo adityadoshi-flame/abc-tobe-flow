@@ -2,7 +2,7 @@
 (function () {
   const T = TOBE.tested;
   phoneScroll();
-  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 04 · Tested on the case records</div><h1>Re-run the tracker through the <em>TO-BE rules</em></h1><p class="sub">The real sample records and the tracker as of 09 November 2026. Drop one into the engine and watch what changes.</p>');
+  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 4</div><h1>Re-run the tracker through the TO-BE rules</h1><p class="sub">The real sample records and the tracker as of 09 November 2026. Drop one into the engine and watch what changes.</p>');
   document.body.appendChild(head); splitWords(head.querySelector('h1'), .15);
 
   const bench = el('div', 'bench');
@@ -21,7 +21,7 @@
 
   verdicts.innerHTML = '<div class="empty-v">' + ICON('flask') + 'The verdict card lands here.<br>Front: what happened today. Back: the TO-BE result.</div>';
 
-  const sb = el('div', 'scoreboard glass', '<div><div class="eyebrow" style="font-size:10px">problems caught</div><span class="big" id="cnt">0</span><span style="color:var(--ink3)"> / ' + T.length + '</span></div><div class="meter"><i></i></div><button class="btn primary" id="runall">' + ICON('play') + 'Run all records</button>');
+  const sb = el('div', 'scoreboard glass', '<div><div class="eyebrow">Problems caught</div><span class="big" id="cnt">0</span><span style="color:var(--ink3)"> / ' + T.length + '</span></div><div class="meter"><i></i></div><button class="btn primary" id="runall">' + ICON('play') + 'Run all records</button>');
   document.body.appendChild(sb);
   if (PHONE) tickets.forEach(b => b.style.animationDelay = '0s');
   const done = new Set(); let busy = false, queue = [];
@@ -47,7 +47,7 @@
     setTimeout(() => {
       scanner.classList.add('busy'); slot.innerHTML = '<div><b>' + t.rec + '</b>scanning…</div>'; readout.innerHTML = '';
       const lines = checks[t.step] || ['checking'];
-      lines.forEach((l, k) => setTimeout(() => { readout.innerHTML += '<div>› step ' + t.step + ' · ' + l + '</div>'; SFX.tick(); }, 250 + k * 320));
+      lines.forEach((l, k) => setTimeout(() => { readout.innerHTML += '<div>Step ' + t.step + ': ' + l + '</div>'; SFX.tick(); }, 250 + k * 320));
       setTimeout(() => {
         scanner.classList.remove('busy');
         slot.innerHTML = '<div><b class="tone-' + t.tone + '">' + t.stamp + '</b>caught at step ' + t.step + '</div>';
@@ -56,7 +56,7 @@
     }, 700);
   }
   function showVerdict(t, i) {
-    verdicts.innerHTML = '<div class="verdict"><div class="vs today"><span class="lbl">Today · AS-IS</span><h3>' + t.rec + '</h3><div class="meta">' + t.meta + '</div><p class="txt">' + t.today + '</p><div class="stepref">' + ICON('warn') + 'Slipped through the old process</div></div>' +
+    verdicts.innerHTML = '<div class="verdict"><div class="vs today"><span class="lbl">Today, AS-IS</span><h3>' + t.rec + '</h3><div class="meta">' + t.meta + '</div><p class="txt">' + t.today + '</p><div class="stepref">' + ICON('warn') + 'Slipped through the old process</div></div>' +
       '<div class="vs tobe"><span class="lbl">Under the TO-BE</span><h3>' + t.rec + '</h3><div class="meta">' + t.meta + '</div><p class="txt">' + t.tobe + '</p><div class="stepref">' + ICON('map') + 'Handled at step ' + t.step + '</div><div class="stamp tone-' + t.tone + '">' + t.stamp + '</div></div></div>';
     const v = verdicts.firstChild;
     if (PHONE) setTimeout(() => verdicts.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);

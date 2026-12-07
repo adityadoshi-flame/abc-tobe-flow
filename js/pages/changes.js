@@ -2,7 +2,7 @@
 (function () {
   const C = TOBE.changes;
   phoneScroll();
-  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 05 · The main changes</div><h1>Six changes, each answering an <em>AS-IS problem</em></h1><p class="sub">' + (PHONE ? 'Tap' : 'Click') + ' a block to turn it: the change → the problem it fixes → why this way. Or turn them all at once ' + (PHONE ? 'with the switch' : 'below') + '.</p>');
+  const head = el('header', 'pagehead', '<div class="eyebrow">Chapter 5</div><h1>Six changes, each answering an AS-IS problem</h1><p class="sub">' + (PHONE ? 'Tap' : 'Click') + ' a block to turn it: the change → the problem it fixes → why this way. Or turn them all at once ' + (PHONE ? 'with the switch' : 'below') + '.</p>');
   document.body.appendChild(head); splitWords(head.querySelector('h1'), .15);
 
   const grid = el('div', 'cubes'); document.body.appendChild(grid);

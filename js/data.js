@@ -7,13 +7,13 @@ window.TOBE = {
   tagline: 'One shared lead register replaces emailed spreadsheets. Rules check fit before anyone researches, people review only the exceptions, and no follow-up depends on memory.',
 
   chapters: [
-    { id: 'part1', href: 'part1.html', num: '01', title: 'Company → Qualified lead', sub: 'TO-BE map · steps 1–8', icon: 'map', hue: 172 },
-    { id: 'part2', href: 'part2.html', num: '02', title: 'Approval → Proposal', sub: 'TO-BE map · steps 9–15', icon: 'rocket', hue: 199 },
-    { id: 'exceptions', href: 'exceptions.html', num: '03', title: 'The Rule Deck', sub: '11 exceptions, 11 rules', icon: 'layers', hue: 36 },
-    { id: 'tested', href: 'tested.html', num: '04', title: 'Test Bench', sub: 'Real case records, re-run', icon: 'flask', hue: 150 },
-    { id: 'changes', href: 'changes.html', num: '05', title: 'Six Changes', sub: 'Problem → change → why', icon: 'cube', hue: 262 },
-    { id: 'roles', href: 'roles.html', num: '06', title: 'Roles & Lead Life', sub: 'Who does what · stages', icon: 'orbit', hue: 330 },
-    { id: 'onepager', href: 'onepager.html', num: '07', title: 'One-Pager', sub: 'Whole TO-BE on the AS-IS flow', icon: 'flag', hue: 210 }
+    { id: 'part1', href: 'part1.html', num: '01', title: 'Company → Qualified lead', sub: 'TO-BE map, steps 1–8', icon: 'map', color: '#007aff' },
+    { id: 'part2', href: 'part2.html', num: '02', title: 'Approval → Proposal', sub: 'TO-BE map, steps 9–15', icon: 'rocket', color: '#5856d6' },
+    { id: 'exceptions', href: 'exceptions.html', num: '03', title: 'The Rule Deck', sub: '11 exceptions, 11 rules', icon: 'layers', color: '#ff9500' },
+    { id: 'tested', href: 'tested.html', num: '04', title: 'Test Bench', sub: 'Real case records, re-run', icon: 'flask', color: '#34c759' },
+    { id: 'changes', href: 'changes.html', num: '05', title: 'Six Changes', sub: 'Problem → change → why', icon: 'cube', color: '#af52de' },
+    { id: 'roles', href: 'roles.html', num: '06', title: 'Roles & Lead Life', sub: 'Who does what, stages', icon: 'orbit', color: '#ff2d55' },
+    { id: 'onepager', href: 'onepager.html', num: '07', title: 'One-Pager', sub: 'Whole TO-BE on the AS-IS flow', icon: 'flag', color: '#30b0c7' }
   ],
 
   principles: [
@@ -26,10 +26,10 @@ window.TOBE = {
   /* ---------------- PART 1 ---------------- */
   part1: {
     title: 'From company to qualified lead',
-    kicker: 'TO-BE map · Part 1 · Steps 1–8',
+    kicker: 'Part 1, steps 1 to 8',
     lanes: [
       { name: 'Marketing Analyst', icon: 'analyst', kind: 'human' },
-      { name: 'Lead Register', icon: 'register', kind: 'auto', tag: 'automatic' },
+      { name: 'Lead Register', icon: 'register', kind: 'auto', tag: 'Automatic' },
       { name: 'Data Quality Specialist', icon: 'quality', kind: 'human' },
       { name: 'Marketing Manager', icon: 'manager', kind: 'human' }
     ],
@@ -37,16 +37,16 @@ window.TOBE = {
       n1: { lane: 0, col: 0, num: 1, kind: 'human', icon: 'plus', title: 'Add company', text: 'Company name + website from a directory' },
       n2: { lane: 1, col: 0, num: 2, kind: 'auto decision', icon: 'rules', title: 'Duplicates + 5 fit rules', text: 'Checked instantly by the register' },
       n3: { lane: 3, col: 0, num: 3, kind: 'human decision', icon: 'manager', title: 'Borderline? Manager decides', text: 'Only borderline companies, before research' },
-      n4: { lane: 0, col: 1, num: 4, kind: 'human', icon: 'ai', title: 'Research decision-maker', text: 'AI drafts the profile · 20-min limit' },
-      n5: { lane: 1, col: 2, num: 5, kind: 'auto decision', icon: 'target', title: 'Validate + score', text: 'Green → step 7 · Amber/Red → step 6' },
+      n4: { lane: 0, col: 1, num: 4, kind: 'human', icon: 'ai', title: 'Research decision-maker', text: 'AI drafts the profile, 20-min limit' },
+      n5: { lane: 1, col: 2, num: 5, kind: 'auto decision', icon: 'target', title: 'Validate + score', text: 'Green → step 7, Amber/Red → step 6' },
       n6: { lane: 2, col: 2, num: 6, kind: 'human', icon: 'quality', title: 'Fix Amber / Red', text: 'Edited in the same record' },
       n7: { lane: 1, col: 3, num: 7, kind: 'auto decision', icon: 'gate', title: 'The gate', text: 'All required fields verified?' },
       n8: { lane: 1, col: 4, num: 8, kind: 'auto', icon: 'rank', title: 'Segment, rank, queue', text: 'Ready for Manager review' },
       tNext: { lane: 1, col: 5, portal: true, icon: 'next', title: 'Continue to Part 2', text: 'Manager review →', href: 'part2.html' },
-      tMerged: { exit: true, fx: 400, fy: 520, z: 120, tone: 'neutral', icon: 'merge', title: 'Merged', text: 'Same domain → existing record', tag: 'SIDE EXIT' },
-      tClosed: { exit: true, fx: 400, fy: 680, z: 120, tone: 'bad', icon: 'x', title: 'Closed (not fit)', text: 'Closed with a reason, no research', tag: 'SIDE EXIT' },
-      tReject: { exit: true, fx: 130, fy: 1010, z: 120, tone: 'bad', icon: 'x', title: 'Closed', text: 'Manager rules it out', tag: 'SIDE EXIT' },
-      tPending: { exit: true, fx: 300, fy: -120, z: 120, tone: 'warn', icon: 'pause', title: 'Contact pending', text: 'Retried in 2 weeks', tag: 'PARKED' }
+      tMerged: { exit: true, fx: 400, fy: 520, z: 120, tone: 'neutral', icon: 'merge', title: 'Merged', text: 'Same domain → existing record', tag: 'Side exit' },
+      tClosed: { exit: true, fx: 400, fy: 680, z: 120, tone: 'bad', icon: 'x', title: 'Closed (not fit)', text: 'Closed with a reason, no research', tag: 'Side exit' },
+      tReject: { exit: true, fx: 130, fy: 1010, z: 120, tone: 'bad', icon: 'x', title: 'Closed', text: 'Manager rules it out', tag: 'Side exit' },
+      tPending: { exit: true, fx: 300, fy: -120, z: 120, tone: 'warn', icon: 'pause', title: 'Contact pending', text: 'Retried in 2 weeks', tag: 'Parked' }
     },
     edges: {
       e12: { from: 'n1', to: 'n2', a: 'b', b: 't' },
@@ -70,7 +70,7 @@ window.TOBE = {
         body: 'The Analyst only enters a company name and website from a directory. No spreadsheet, no research yet. The lead is born as one record in the shared Lead Register.',
         chips: ['1 record per lead', 'Owner + status + change log'],
         before: 'Analyst built a full spreadsheet row, then emailed the file around.' },
-      { show: ['n2', 'e12'], focus: 'n2', role: 'Lead Register · automatic', title: 'Duplicates and the 5 fit rules run instantly',
+      { show: ['n2', 'e12'], focus: 'n2', role: 'Lead Register, automatic', title: 'Duplicates and the 5 fit rules run instantly',
         body: 'The register matches the website domain against existing leads, then applies ABC’s five selection rules. Explore each path below — only “Fit” goes straight on to research.',
         rules: ['Target sector', 'Operations in India', 'More than 200 employees', 'Has a website', 'Currently operating'],
         choices: [
@@ -88,13 +88,13 @@ window.TOBE = {
         before: 'Manager reviewed full spreadsheets, after the research work was done.' },
       { show: ['n4', 'e24', 'e34'], focus: 'n4', role: 'Marketing Analyst + AI', title: 'Research the decision-maker, with a time box',
         body: 'AI drafts the company profile, likely decision-makers and a “why fit” note from public sources. The Analyst confirms it, adds a source, and works to a 20-minute limit.',
-        chips: ['AI drafts · person confirms', '20-minute limit', 'Source required'],
+        chips: ['AI drafts, person confirms', '20-minute limit', 'Source required'],
         choices: [
           { label: 'Contact found', tone: 'green', reveal: [], note: 'The record moves to validation.' },
           { label: 'Not found in 20 min', tone: 'amber', reveal: ['tPending', 'e4p'], note: 'Parked as “Contact pending” and retried in 2 weeks.' }
         ],
         before: '15–20 minutes per company, with vague or missing sources.' },
-      { show: ['n5', 'e45'], focus: 'n5', role: 'Lead Register · automatic', title: 'Validate and score every field',
+      { show: ['n5', 'e45'], focus: 'n5', role: 'Lead Register, automatic', title: 'Validate and score every field',
         body: 'Required fields, email format and domain are checked by the register, which scores the record. Green records skip straight to the gate; Amber and Red go to Data Quality.',
         chips: ['Green → step 7', 'Amber / Red → step 6'],
         before: 'Days of manual checking; the same details checked again and again.' },
@@ -102,14 +102,14 @@ window.TOBE = {
         body: 'The Data Quality Specialist only touches Amber and Red records, and edits them in place. Nobody compares two versions of a file any more.',
         chips: ['Exceptions only', 'No file comparison'],
         before: 'Checked full sheets, then compared them against the Analyst’s copy.' },
-      { show: ['n7', 'e57', 'e67'], focus: 'n7', role: 'Lead Register · automatic', title: 'A hard gate before Sales',
+      { show: ['n7', 'e57', 'e67'], focus: 'n7', role: 'Lead Register, automatic', title: 'A hard gate before Sales',
         body: 'Step 7 is a hard gate: a lead with missing or unverified information can never reach Sales. If something is missing, it goes back to research.',
         choices: [
           { label: 'Yes — all verified', tone: 'green', reveal: [], note: 'Continues to segmentation and ranking.' },
           { label: 'No — something missing', tone: 'red', reveal: ['e74'], note: 'Loops back to step 4 for more research.' }
         ],
         before: 'Leads with missing emails were contacted anyway.' },
-      { show: ['n8', 'e78', 'tNext', 'e8n'], focus: 'n8', role: 'Lead Register · automatic', title: 'Segmented, ranked, queued',
+      { show: ['n8', 'e78', 'tNext', 'e8n'], focus: 'n8', role: 'Lead Register, automatic', title: 'Segmented, ranked, queued',
         body: 'Qualified leads are segmented, ranked and added to the Manager’s review queue with a one-line “why fit” note. Part 2 takes it from here.',
         chips: ['Ranked queue', '“Why fit” note attached'],
         before: 'A full list emailed to the Manager — and left waiting during travel.' }
@@ -119,10 +119,10 @@ window.TOBE = {
   /* ---------------- PART 2 ---------------- */
   part2: {
     title: 'From approval to proposal',
-    kicker: 'TO-BE map · Part 2 · Steps 9–15',
+    kicker: 'Part 2, steps 9 to 15',
     lanes: [
       { name: 'Marketing Manager', icon: 'manager', kind: 'human' },
-      { name: 'Lead Register', icon: 'register', kind: 'auto', tag: 'automatic' },
+      { name: 'Lead Register', icon: 'register', kind: 'auto', tag: 'Automatic' },
       { name: 'Sales Representative', icon: 'sales', kind: 'human' },
       { name: 'Data Quality Specialist', icon: 'quality', kind: 'human' }
     ],
@@ -133,13 +133,13 @@ window.TOBE = {
       n11: { lane: 1, col: 1, num: 11, kind: 'auto', icon: 'owner', title: 'Assign owner', text: 'First contact due in 2 days' },
       n12: { lane: 2, col: 1, num: 12, kind: 'human', icon: 'mail', title: 'Contact the lead', text: 'AI-drafted message, edited + sent' },
       n13: { lane: 2, col: 2, num: 13, kind: 'human decision', icon: 'branch', title: 'Log outcome', text: 'One click: which result?' },
-      n14a: { lane: 0, col: 3, num: 14, kind: 'human', icon: 'star', title: 'Interested', text: 'Manager alerted · proposal ≤ 3 days' },
-      n14b: { lane: 1, col: 3, kind: 'auto', icon: 'bell', title: 'No reply / not now', text: 'Reminders · up to 3 touches' },
+      n14a: { lane: 0, col: 3, num: 14, kind: 'human', icon: 'star', title: 'Interested', text: 'Manager alerted, proposal ≤ 3 days' },
+      n14b: { lane: 1, col: 3, kind: 'auto', icon: 'bell', title: 'No reply / not now', text: 'Reminders, up to 3 touches' },
       n14c: { lane: 3, col: 3, kind: 'human', icon: 'refresh', title: 'Bounced / moved', text: 'Re-verify the contact' },
       n15: { lane: 1, col: 4, num: 15, kind: 'auto', icon: 'chart', title: 'Won / Lost + reason', text: 'Feeds the live dashboard' },
-      tDeputy: { exit: true, fx: 130, fy: -120, z: 120, tone: 'warn', icon: 'deputy', title: 'Deputy approver', text: 'Queue waits > 2 working days', tag: 'ESCALATION' },
-      tReturn: { exit: true, fx: -300, fy: 100, z: 120, tone: 'bad', icon: 'back', title: 'Returned', text: 'Back to step 4 in Part 1', tag: 'LOOP BACK' },
-      tNurture: { exit: true, fx: 1760, fy: 620, z: 120, tone: 'neutral', icon: 'clock', title: 'Nurture list', text: 'Revisited in 6 months', tag: 'SIDE EXIT' }
+      tDeputy: { exit: true, fx: 130, fy: -120, z: 120, tone: 'warn', icon: 'deputy', title: 'Deputy approver', text: 'Queue waits > 2 working days', tag: 'Escalation' },
+      tReturn: { exit: true, fx: -300, fy: 100, z: 120, tone: 'bad', icon: 'back', title: 'Returned', text: 'Back to step 4 in Part 1', tag: 'Loops back' },
+      tNurture: { exit: true, fx: 1760, fy: 620, z: 120, tone: 'neutral', icon: 'clock', title: 'Nurture list', text: 'Revisited in 6 months', tag: 'Side exit' }
     },
     edges: {
       ep9: { from: 'tPrev', to: 'n9', a: 'r', b: 'l', tone: 'portal' },
@@ -157,7 +157,7 @@ window.TOBE = {
       e14a15: { from: 'n14a', to: 'n15', a: 'r', b: 't' }
     },
     steps: [
-      { show: ['tPrev', 'ep9', 'n9'], focus: 'n9', role: 'Lead Register · automatic', title: 'A short queue, not a spreadsheet',
+      { show: ['tPrev', 'ep9', 'n9'], focus: 'n9', role: 'Lead Register, automatic', title: 'A short queue, not a spreadsheet',
         body: 'Part 2 starts when a lead passes the gate. The Manager gets a short review queue of ready leads only — each with a one-line note on why it fits.',
         chips: ['Only ready leads', '“Why fit” note'],
         before: 'The Manager received full sheets to review line by line.' },
@@ -170,13 +170,13 @@ window.TOBE = {
           { label: 'Returned', tone: 'red', reveal: ['tReturn', 'e10r'], note: 'Back to step 4 in Part 1 for more research.' }
         ],
         before: 'Lists waited for days while the Manager travelled.' },
-      { show: ['n11', 'e1011'], focus: 'n11', role: 'Lead Register · automatic', title: 'An owner and a due date, instantly',
+      { show: ['n11', 'e1011'], focus: 'n11', role: 'Lead Register, automatic', title: 'An owner and a due date, instantly',
         body: 'The register assigns a Sales owner and sets the first-contact date: 2 days. Nobody has to remember to hand anything over.',
         chips: ['Owner assigned', 'First contact ≤ 2 days'],
         before: 'Handover by email; unclear who owned which lead.' },
       { show: ['n12', 'e1112'], focus: 'n12', role: 'Sales Representative + AI', title: 'Contact with an AI-drafted message',
         body: 'The rep opens the lead, edits the AI-drafted first message, sends it, and logs the outcome. Contacts older than 90 days are re-checked first.',
-        chips: ['AI drafts · rep edits + sends', '90-day freshness check'],
+        chips: ['AI drafts, rep edits + sends', '90-day freshness check'],
         before: 'Messages written from scratch; stale contacts used.' },
       { show: ['n13', 'e1213'], focus: 'n13', role: 'Sales Representative', title: 'One click decides what happens next',
         body: 'The logged outcome decides the next step automatically. Open each result to see its path.',
@@ -190,7 +190,7 @@ window.TOBE = {
         body: 'Interested leads alert the Manager for a proposal within 3 days. No reply gets reminders for up to 3 touches before nurture. Bounced contacts are re-verified and returned to the same rep.',
         chips: ['Proposal ≤ 3 days', '3 touches', 'Overdue 2 days → Manager alert'],
         before: 'Follow-ups depended on each rep’s memory.' },
-      { show: ['n15', 'e14a15'], focus: 'n15', role: 'Lead Register · automatic', title: 'Won / lost, with a reason, on a live dashboard',
+      { show: ['n15', 'e14a15'], focus: 'n15', role: 'Lead Register, automatic', title: 'Won / lost, with a reason, on a live dashboard',
         body: 'Won and lost results and their reasons feed a live dashboard that replaces the weekly email update. Not-interested reasons are reviewed monthly to refine the targeting rules.',
         chips: ['Live dashboard', 'Monthly rule review'],
         before: 'A weekly email update, already out of date when sent.' }
@@ -212,9 +212,9 @@ window.TOBE = {
   ],
 
   tested: [
-    { rec: 'Local Print House', meta: 'Printing · 75 staff', today: 'Marked ‘Approved, ready for Sales’', tobe: 'Fails sector and size rules: closed at step 2', stamp: 'CLOSED', tone: 'red', step: 2 },
+    { rec: 'Local Print House', meta: 'Printing, 75 staff', today: 'Marked ‘Approved, ready for Sales’', tobe: 'Fails sector and size rules: closed at step 2', stamp: 'CLOSED', tone: 'red', step: 2 },
     { rec: 'Style Homes', meta: '140 staff', today: 'Research already completed', tobe: 'Fails the over-200 rule: closed before research', stamp: 'CLOSED', tone: 'red', step: 2 },
-    { rec: 'Alpha Motors / Alpha Motors Ltd.', meta: 'L002 + L009 · alphamotors.in', today: 'Two records, two contact versions', tobe: 'Same domain: merged into L002, website version kept', stamp: 'MERGED', tone: 'blue', step: 2 },
+    { rec: 'Alpha Motors / Alpha Motors Ltd.', meta: 'L002 + L009, alphamotors.in', today: 'Two records, two contact versions', tobe: 'Same domain: merged into L002, website version kept', stamp: 'MERGED', tone: 'blue', step: 2 },
     { rec: 'GreenBuild, Nova Manufacturing', meta: 'Email missing', today: 'Email missing; Nova contacted anyway', tobe: 'Amber: DQ fills the email; held at the gate', stamp: 'AMBER', tone: 'amber', step: 7 },
     { rec: 'Bright Retail', meta: 'Contact: HR Manager', today: 'Contacted', tobe: 'Role not on target list: Amber, Head HR sought', stamp: 'AMBER', tone: 'amber', step: 5 },
     { rec: 'AutoParts India', meta: '‘Contact not found’', today: '‘Contact not found’ with no next step', tobe: '‘Contact pending’ with a retry date', stamp: 'PENDING', tone: 'violet', step: 4 },
@@ -231,9 +231,9 @@ window.TOBE = {
   ],
 
   roles: [
-    { id: 'ai', name: 'AI drafts', icon: 'ai', color: '#a78bfa', items: ['Company profiles', 'Likely decision-makers', 'The ‘why fit’ note', 'First emails', 'Public sources only'] },
-    { id: 'rules', name: 'Rules check', icon: 'rules', color: '#2dd4bf', items: ['Duplicates', 'The 5 fit rules', 'Required fields', 'Email format + domain', 'Follow-up dates', 'Overdue alerts'] },
-    { id: 'people', name: 'People decide', icon: 'people', color: '#fbbf24', items: ['Borderline fit', 'Amber records', 'Final approval', 'What is sent to prospects', 'Every proposal'] }
+    { id: 'ai', name: 'AI drafts', icon: 'ai', color: '#af52de', items: ['Company profiles', 'Likely decision-makers', 'The ‘why fit’ note', 'First emails', 'Public sources only'] },
+    { id: 'rules', name: 'Rules check', icon: 'rules', color: '#34c759', items: ['Duplicates', 'The 5 fit rules', 'Required fields', 'Email format + domain', 'Follow-up dates', 'Overdue alerts'] },
+    { id: 'people', name: 'People decide', icon: 'people', color: '#ff9500', items: ['Borderline fit', 'Amber records', 'Final approval', 'What is sent to prospects', 'Every proposal'] }
   ],
 
   assumptions: [
@@ -270,18 +270,18 @@ window.TOBE = {
   onepager: {
     title: 'ABC Lead Generation — TO-BE process on the unchanged AS-IS flow',
     subtitle: 'Every TO-BE enhancement operates inside existing steps, decision gates, hand-offs and shared templates/trackers. AI drafts, screens, clusters, diffs, flags and summarises; people make every commitment.',
-    fidelity: '1 Start · 7 process steps · 2 decisions · 1 Drop / Reject · 1 End · 4 swimlanes — identical to “ABC Lead generation process AS-IS”',
+    fidelity: '1 Start, 7 process steps, 2 decisions, 1 Drop / Reject, 1 End, 4 swimlanes — identical to “ABC Lead generation process AS-IS”',
     // lane order on the page (top → bottom)
     lanes: [
-      { id: 'analyst', name: 'Marketing Analyst', icon: 'analyst', color: '#0284c7' },
-      { id: 'dq', name: 'Data Quality Specialist', icon: 'quality', color: '#0d9488' },
-      { id: 'manager', name: 'Marketing Manager', icon: 'manager', color: '#d97706' },
-      { id: 'sales', name: 'Sales Representative', icon: 'sales', color: '#db2777' }
+      { id: 'analyst', name: 'Marketing Analyst', icon: 'analyst', color: '#007aff' },
+      { id: 'dq', name: 'Data Quality Specialist', icon: 'quality', color: '#30b0c7' },
+      { id: 'manager', name: 'Marketing Manager', icon: 'manager', color: '#ff9500' },
+      { id: 'sales', name: 'Sales Representative', icon: 'sales', color: '#ff2d55' }
     ],
     principles: [
       { icon: 'map', t: 'Strict flowchart fidelity', d: 'No extra boxes, diamonds or swimlanes are added to the AS-IS flowchart. Every TO-BE enhancement operates inside existing steps, decision gates, hand-offs and shared templates/trackers.' },
       { icon: 'manager', t: 'Dual Marketing Manager responsibilities', d: 'List & Segment Approval (screening and final lead sign-off, with async/exception handling during travel) is separated from Commercial Proposal Preparation, triggered as soon as prospects show interest instead of at sluggish end-of-week catch-ups.' },
-      { icon: 'rules', t: 'Guideline & data hygiene enforcement', d: '5 sectors (Manufacturing, Automotive, Pharmaceuticals, Real Estate, Retail) · operations in India · headcount > 200 · active website · target roles (Head of HR, Head of Operations, Head of IT, CIO/CTO, Business Unit Head, Head of L&D). Out-of-scope entries, name variations and inconsistent number formats are caught before outreach.' },
+      { icon: 'rules', t: 'Guideline & data hygiene enforcement', d: '5 sectors (Manufacturing, Automotive, Pharmaceuticals, Real Estate, Retail), operations in India, headcount > 200, active website, target roles (Head of HR, Head of Operations, Head of IT, CIO/CTO, Business Unit Head, Head of L&D). Out-of-scope entries, name variations and inconsistent number formats are caught before outreach.' },
       { icon: 'lock', t: 'Zero autonomous AI commits', d: 'AI drafts, screens, clusters duplicates, diffs files, flags overdue dates and prepares summaries. Approving companies/leads, accepting data changes, publishing lists, sending outreach, updating tracker statuses and issuing proposals all need explicit human review and action.' },
       { icon: 'bell', t: 'Timely follow-up & tracker discipline', d: 'Structured next-follow-up dates, overdue alerts relative to today, and logging prompts right after each interaction replace ad-hoc spreadsheet updates, so records stay accurate between weekly reviews.' }
     ],
