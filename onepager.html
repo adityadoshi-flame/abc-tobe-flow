@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Pager — ABC Lead Generation TO-BE</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/onepager.css">
+</head>
+<body data-page="onepager">
+<nav class="bar">
+  <a class="home" href="index.html"><img src="assets/logo.svg" alt="">Hub</a>
+  <button class="tb" id="fit"></button>
+  <button class="tb" id="prev"></button>
+  <div class="stagechips"></div>
+  <button class="tb" id="next"></button>
+  <button class="tb primary" id="play"></button>
+  <span class="sp"></span>
+  <span class="zoomlbl" id="zl"></span>
+  <button class="tb" id="print"></button>
+</nav>
+<div id="vp"><div id="sheet"></div></div>
+<div class="hint">Click any step to zoom · drag to pan · scroll to zoom · ← → or 1–9 to step · Esc for the whole page</div>
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script>
+  document.getElementById('fit').innerHTML = ICON('fit') + 'Whole page';
+  document.getElementById('prev').innerHTML = ICON('prev');
+  document.getElementById('next').innerHTML = ICON('next');
+  document.getElementById('play').innerHTML = ICON('play') + 'Walk through';
+  document.getElementById('print').innerHTML = ICON('print') + 'Print / PDF (A3)';
+</script>
+<script src="js/pages/onepager.js"></script>
+</body>
+</html>

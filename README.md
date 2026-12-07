@@ -30,3 +30,6 @@ Fonts load from Google Fonts when online; it falls back to system fonts offline.
 
 ## Changing it
 All text is in `js/data.js`. See `CLAUDE.md` for a full map of what to edit. Every push to `main` republishes the live site automatically.
+
+## One-pager
+[onepager.html](https://adityadoshi-flame.github.io/abc-tobe-flow/onepager.html): the whole TO-BE design on one sheet (AS-IS flow unchanged; friction / AI assist / human / guardrail per step). Click a step to zoom, ←/→ or 1–9 to step through, Esc for the whole page, **Print / PDF (A3)** for a printable copy.

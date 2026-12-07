@@ -26,6 +26,11 @@ Static site, no build step, no dependencies. Plain HTML/CSS/JS that runs from `f
 - Steps reveal in order: `{ show: [ids], focus, role, title, body, chips?, rules?, choices?: [{label, tone, reveal:[ids], note}], before }`.
 - New step = add node(s) + edge(s) + a step entry. The rail, ghost box, panel and autoplay follow automatically.
 
+## One-pager (`onepager.html`)
+- Content: `js/data.js` → `onepager` (`principles`, `lanes`, `shapes` with `friction / ai / human / guard` per step, `flow` arrows, `notes` = decision-detail brackets, `roleSummary`).
+- Layout/behaviour: `js/pages/onepager.js` (sheet 4050×3120, `LANE_H`, `COL_STEP`, walkthrough order `ORDER`). Look: `css/onepager.css` (print = one A3 landscape page; keep `#sheet` size and the print `scale` in step).
+- Fidelity rule: no shapes beyond the AS-IS flow. Add detail as text, not as boxes.
+
 ## Adding a new page
 Copy `exceptions.html`, set `data-page` and `data-hue`, point it at a new `js/pages/<name>.js`, and add an entry to `chapters` in `js/data.js` (nav + hub pick it up).
 

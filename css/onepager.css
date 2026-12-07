@@ -1,0 +1,152 @@
+/* ==========================================================
+   ONE-PAGER — light, print-ready swimlane poster
+   Canvas is a fixed 4050 × 3120 px sheet (fits one A3 landscape page), scaled to the window
+   (and to one A3 landscape page when printed).
+   ========================================================== */
+:root {
+  --paper: #f5f7fb; --ink: #0b1526; --ink2: #3b4a63; --ink3: #6b7a93; --rule: #d7deea;
+  --fric: #be123c; --fricbg: #fff1f3;
+  --ai: #6d28d9; --aibg: #f4f0ff;
+  --hum: #047857; --humbg: #ecfdf5;
+  --guard: #0b1526;
+  --teal: #0d9488; --amber: #d97706;
+  --display: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --text: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: #dfe5ee; color: var(--ink); font-family: var(--text); overflow: hidden; -webkit-font-smoothing: antialiased; }
+.ico { width: 1.1em; height: 1.1em; flex: none; vertical-align: -.18em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ---------- toolbar ---------- */
+.bar {
+  position: fixed; left: 0; right: 0; top: 0; height: 58px; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  background: rgba(11, 21, 38, .94); color: #e8f1ff; backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+.bar a.home { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 14px; margin-right: 8px; }
+.bar a.home img { width: 30px; height: 30px; }
+.bar .sp { flex: 1; }
+.tb { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(160, 200, 255, .2); background: rgba(255, 255, 255, .05); font-size: 13px; font-weight: 600; transition: background .2s, transform .2s; }
+.tb:hover { background: rgba(255, 255, 255, .12); transform: translateY(-1px); }
+.tb.primary { background: linear-gradient(135deg, #5eead4, #38bdf8); color: #04121a; border-color: transparent; }
+.stagechips { display: flex; gap: 4px; }
+.stagechips button { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(160, 200, 255, .2); background: transparent; font-family: var(--display); font-weight: 700; font-size: 13px; transition: all .25s; }
+.stagechips button:hover { background: rgba(255, 255, 255, .1); }
+.stagechips button.on { background: #fbbf24; color: #2b1600; border-color: transparent; box-shadow: 0 0 16px rgba(251, 191, 36, .6); }
+.zoomlbl { font-size: 12px; color: #a9b8d3; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------- viewport & sheet ---------- */
+#vp { position: fixed; left: 0; right: 0; top: 58px; bottom: 0; overflow: hidden; cursor: grab; perspective: 2400px; }
+#vp.drag { cursor: grabbing; }
+#sheet {
+  position: absolute; left: 0; top: 0; width: 4050px; height: 3120px; transform-origin: 0 0;
+  background: var(--paper); border-radius: 18px; box-shadow: 0 30px 90px rgba(11, 21, 38, .35);
+  background-image: radial-gradient(circle, rgba(11, 21, 38, .07) 1px, transparent 1.4px); background-size: 28px 28px;
+}
+#sheet.anim { transition: transform 1s var(--ease); }
+.hint { position: fixed; right: 16px; bottom: 14px; z-index: 15; font-size: 12px; color: var(--ink2); background: rgba(255, 255, 255, .85); padding: 7px 12px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .1); }
+
+/* ---------- header ---------- */
+.ph { position: absolute; left: 40px; right: 40px; top: 34px; display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+.ph .kick { font-size: 15px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--teal); }
+.ph h1 { font-family: var(--display); font-size: 50px; line-height: 1.05; margin: 8px 0 10px; letter-spacing: -.02em; }
+.ph p { font-size: 19px; color: var(--ink2); max-width: 1500px; line-height: 1.45; margin: 0; }
+.legend { display: grid; grid-template-columns: repeat(2, auto); gap: 10px 22px; padding: 18px 22px; border-radius: 16px; background: #fff; border: 1px solid var(--rule); flex: none; }
+.legend .lt { grid-column: 1 / -1; font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--ink3); }
+.legend span { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 600; }
+.legend i { display: inline-block; width: 30px; height: 20px; border-radius: 5px; }
+.fidelity { position: absolute; left: 40px; top: 186px; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; }
+.fidelity b { color: #5eead4; }
+
+/* ---------- principles strip ---------- */
+.principles { position: absolute; left: 40px; right: 40px; top: 236px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+.pr { background: #fff; border: 1px solid var(--rule); border-radius: 16px; padding: 16px 18px; display: flex; gap: 14px; }
+.pr .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 23px; background: var(--ink); color: #5eead4; flex: none; }
+.pr b { display: block; font-family: var(--display); font-size: 18px; margin-bottom: 5px; }
+.pr p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink2); }
+
+/* ---------- lanes ---------- */
+.lane { position: absolute; left: 40px; right: 40px; border-radius: 18px; border: 1.5px solid var(--rule); background: rgba(255, 255, 255, .55); }
+.lane::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--lc) 10%, transparent), transparent 30%); pointer-events: none; }
+.lane .ll { position: absolute; left: 0; top: 0; bottom: 0; width: 168px; border-right: 1.5px dashed var(--rule); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 10px; }
+.lane .ll .ic { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; color: #fff; background: var(--lc); box-shadow: 0 8px 20px color-mix(in srgb, var(--lc) 45%, transparent); }
+.lane .ll b { font-family: var(--display); font-size: 19px; line-height: 1.15; color: var(--lc); }
+.lane.hl { border-color: var(--lc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc) 25%, transparent); }
+
+/* ---------- shapes ---------- */
+.shape { position: absolute; transition: opacity .5s, filter .5s, transform .5s var(--ease); }
+.dim .shape:not(.focus), .dim .note:not(.focus) { opacity: .28; filter: saturate(.4); }
+.shape.focus { transform: scale(1.015); }
+.box {
+  width: 330px; background: #fff; border-radius: 16px; border: 1.5px solid var(--rule); border-top: 7px solid var(--lc);
+  box-shadow: 0 10px 28px rgba(11, 21, 38, .10); overflow: hidden; cursor: zoom-in;
+}
+.box.focus { box-shadow: 0 0 0 4px #fbbf24, 0 18px 40px rgba(11, 21, 38, .2); }
+.box .hd { display: flex; gap: 10px; align-items: flex-start; padding: 12px 13px 9px; }
+.num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; font-family: var(--display); font-weight: 700; font-size: 17px; background: var(--lc); color: #fff; }
+.box h3 { font-family: var(--display); font-size: 17px; line-height: 1.18; margin: 0; }
+.box .who { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--lc); margin-top: 3px; }
+.row { margin: 0 9px 7px; padding: 7px 10px 8px; border-radius: 10px; font-size: 13px; line-height: 1.42; }
+.row .rl { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 3px; }
+.row.f { background: var(--fricbg); color: #5b1022; } .row.f .rl { color: var(--fric); }
+.row.a { background: var(--aibg); color: #2e1065; } .row.a .rl { color: var(--ai); }
+.row.h { background: var(--humbg); color: #053b2c; } .row.h .rl { color: var(--hum); }
+.row.g { background: var(--guard); color: #e8f1ff; margin-bottom: 9px; } .row.g .rl { color: #fbbf24; }
+
+.pill { min-width: 120px; height: 56px; padding: 0 22px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--display); font-weight: 700; font-size: 19px; background: var(--ink); color: #fff; box-shadow: 0 8px 20px rgba(11, 21, 38, .25); }
+.pill.drop { background: #fff1f3; color: var(--fric); border: 2px solid var(--fric); box-shadow: none; font-size: 17px; height: 50px; }
+
+.dia { width: 250px; height: 180px; cursor: zoom-in; }
+.dia svg { position: absolute; inset: 0; overflow: visible; }
+.dia polygon { fill: #fff; stroke: var(--lc); stroke-width: 4; filter: drop-shadow(0 10px 18px rgba(11, 21, 38, .14)); }
+.dia.focus polygon { stroke: #f59e0b; stroke-width: 6; }
+.dia .dt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+.dia .dt b { font-family: var(--display); font-size: 19px; line-height: 1.1; max-width: 140px; }
+.dia .num { width: 30px; height: 30px; font-size: 15px; }
+
+/* annotation bracket (standard flowchart annotation symbol) for decision detail */
+.note { position: absolute; width: 330px; padding: 4px 0 4px 18px; border-left: 4px solid var(--lc); transition: opacity .5s, filter .5s; cursor: zoom-in; }
+.note::before, .note::after { content: ''; position: absolute; left: -4px; width: 16px; height: 4px; background: var(--lc); }
+.note::before { top: 0; } .note::after { bottom: 0; }
+.note .nt { font-size: 10.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--lc); margin: 0 0 6px; }
+.note .row { margin: 0 0 6px; }
+
+/* ---------- arrows ---------- */
+#wires { position: absolute; left: 0; top: 0; width: 4050px; height: 3120px; overflow: visible; pointer-events: none; }
+#wires path.w { fill: none; stroke: #334155; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+#wires path.w.dot { stroke-dasharray: 3 7; stroke-width: 2.6; stroke: #94a3b8; }
+#wires path.w.lit { stroke: #f59e0b; stroke-width: 4.5; }
+#wires path.flow { fill: none; stroke: #38bdf8; stroke-width: 3.2; stroke-dasharray: 2 26; stroke-linecap: round; animation: flow 1.4s linear infinite; opacity: .9; }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+#wires text { font-family: var(--display); font-weight: 700; font-size: 17px; }
+.wl { paint-order: stroke; stroke: var(--paper); stroke-width: 6px; }
+
+/* ---------- role summary ---------- */
+.roles { position: absolute; left: 40px; right: 40px; display: grid; grid-template-columns: 220px repeat(4, 1fr); gap: 18px; align-items: stretch; }
+.roles .rt { font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1.15; align-self: center; }
+.roles .rt small { display: block; font-family: var(--text); font-size: 14px; font-weight: 500; color: var(--ink3); margin-top: 6px; }
+.rc { background: #fff; border: 1.5px solid var(--rule); border-top: 6px solid var(--lc); border-radius: 16px; padding: 14px 16px; }
+.rc .rh { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.rc .rh .ic { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 19px; background: var(--lc); color: #fff; }
+.rc .rh b { font-family: var(--display); font-size: 17px; display: block; }
+.rc .rh small { font-size: 12.5px; color: var(--ink3); }
+.rc .row { margin: 0 0 6px; font-size: 13px; }
+
+/* token that travels the flow during the walkthrough */
+#tok { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #fbbf24 45%, #b45309); box-shadow: 0 0 18px #f59e0b; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 5; }
+#tok.on { opacity: 1; }
+
+/* ---------- print: the whole sheet on one A3 landscape page ---------- */
+@media print {
+  @page { size: A3 landscape; margin: 7mm; }
+  body { background: #fff; overflow: visible; }
+  .bar, .hint { display: none !important; }
+  #vp { position: static; overflow: visible; perspective: none; }
+  #sheet { transform: scale(.342) !important; box-shadow: none; border-radius: 0; transition: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .dim .shape, .dim .note { opacity: 1 !important; filter: none !important; }
+  #wires path.flow, #tok { display: none; }
+}

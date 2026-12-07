@@ -12,7 +12,8 @@ window.TOBE = {
     { id: 'exceptions', href: 'exceptions.html', num: '03', title: 'The Rule Deck', sub: '11 exceptions, 11 rules', icon: 'layers', hue: 36 },
     { id: 'tested', href: 'tested.html', num: '04', title: 'Test Bench', sub: 'Real case records, re-run', icon: 'flask', hue: 150 },
     { id: 'changes', href: 'changes.html', num: '05', title: 'Six Changes', sub: 'Problem → change → why', icon: 'cube', hue: 262 },
-    { id: 'roles', href: 'roles.html', num: '06', title: 'Roles & Lead Life', sub: 'Who does what · stages', icon: 'orbit', hue: 330 }
+    { id: 'roles', href: 'roles.html', num: '06', title: 'Roles & Lead Life', sub: 'Who does what · stages', icon: 'orbit', hue: 330 },
+    { id: 'onepager', href: 'onepager.html', num: '07', title: 'One-Pager', sub: 'Whole TO-BE on the AS-IS flow', icon: 'flag', hue: 210 }
   ],
 
   principles: [
@@ -261,5 +262,92 @@ window.TOBE = {
     { name: 'Closed (not fit)', from: 1, tone: 'red' },
     { name: 'Contact pending', from: 2, tone: 'amber' },
     { name: 'Nurture', from: 5, tone: 'muted' }
-  ]
+  ],
+
+  /* ---------------- ONE-PAGER (onepager.html) ----------------
+     The flowchart keeps the AS-IS shapes exactly: Start, 7 process boxes, 2 decisions,
+     Drop / Reject, End, 4 lanes. All TO-BE detail lives inside those shapes. */
+  onepager: {
+    title: 'ABC Lead Generation — TO-BE process on the unchanged AS-IS flow',
+    subtitle: 'Every TO-BE enhancement operates inside existing steps, decision gates, hand-offs and shared templates/trackers. AI drafts, screens, clusters, diffs, flags and summarises; people make every commitment.',
+    fidelity: '1 Start · 7 process steps · 2 decisions · 1 Drop / Reject · 1 End · 4 swimlanes — identical to “ABC Lead generation process AS-IS”',
+    // lane order on the page (top → bottom)
+    lanes: [
+      { id: 'analyst', name: 'Marketing Analyst', icon: 'analyst', color: '#0284c7' },
+      { id: 'dq', name: 'Data Quality Specialist', icon: 'quality', color: '#0d9488' },
+      { id: 'manager', name: 'Marketing Manager', icon: 'manager', color: '#d97706' },
+      { id: 'sales', name: 'Sales Representative', icon: 'sales', color: '#db2777' }
+    ],
+    principles: [
+      { icon: 'map', t: 'Strict flowchart fidelity', d: 'No extra boxes, diamonds or swimlanes are added to the AS-IS flowchart. Every TO-BE enhancement operates inside existing steps, decision gates, hand-offs and shared templates/trackers.' },
+      { icon: 'manager', t: 'Dual Marketing Manager responsibilities', d: 'List & Segment Approval (screening and final lead sign-off, with async/exception handling during travel) is separated from Commercial Proposal Preparation, triggered as soon as prospects show interest instead of at sluggish end-of-week catch-ups.' },
+      { icon: 'rules', t: 'Guideline & data hygiene enforcement', d: '5 sectors (Manufacturing, Automotive, Pharmaceuticals, Real Estate, Retail) · operations in India · headcount > 200 · active website · target roles (Head of HR, Head of Operations, Head of IT, CIO/CTO, Business Unit Head, Head of L&D). Out-of-scope entries, name variations and inconsistent number formats are caught before outreach.' },
+      { icon: 'lock', t: 'Zero autonomous AI commits', d: 'AI drafts, screens, clusters duplicates, diffs files, flags overdue dates and prepares summaries. Approving companies/leads, accepting data changes, publishing lists, sending outreach, updating tracker statuses and issuing proposals all need explicit human review and action.' },
+      { icon: 'bell', t: 'Timely follow-up & tracker discipline', d: 'Structured next-follow-up dates, overdue alerts relative to today, and logging prompts right after each interaction replace ad-hoc spreadsheet updates, so records stay accurate between weekly reviews.' }
+    ],
+    // col = position along the flow (0 = Start column); kind: start | process | decision | end | drop
+    shapes: [
+      { id: 'start', kind: 'start', lane: 'analyst', col: 0, title: 'Start' },
+      { id: 's1', kind: 'process', lane: 'analyst', col: 1, num: 1, title: 'Identify target sectors & preliminary company list',
+        friction: 'Manual directory browsing takes 15–20 min per company; research is wasted if companies are later rejected or out-of-scope businesses slip in.',
+        ai: 'Drafting & filtering — scans public directory inputs against the 5 target sectors, India operations, > 200 employees and an active website; outputs a candidate list with a short “fit rationale” and policy-check flags on borderline or non-conforming records.',
+        human: 'Analyst reviews the AI candidate list, checks edge cases and compiles the preliminary company list for approval.',
+        guard: 'AI only ranks and flags candidates; the Marketing Analyst owns the preliminary list submitted for review.' },
+      { id: 's2', kind: 'decision', lane: 'manager', col: 2, num: 2, title: 'Approve companies?', yes: 's3', no: 'drop', note: 'n2',
+        friction: 'Travel or unavailability stalls approvals; full spreadsheets overload review; rejecting after research wastes effort.',
+        ai: 'Review brief — compact approval view: company, sector, India location, employee count, website, one-line fit rationale, plus a warning tag on any record failing the selection guidelines.',
+        human: 'Marketing Manager marks each company Yes (approve for deep research) or No (Drop / Reject) asynchronously — even while travelling — before costly contact research begins.',
+        guard: 'AI never approves or rejects companies; No routes cleanly to Drop / Reject without triggering contact lookup.' },
+      { id: 'drop', kind: 'drop', lane: 'manager', col: 2, title: 'Drop / Reject' },
+      { id: 's3', kind: 'process', lane: 'analyst', col: 3, num: 3, title: 'Research details & contacts; email sheet',
+        friction: 'Manual multi-source lookup and spreadsheet entry are slow and prone to typos, missing emails/phones and inconsistent formatting.',
+        ai: 'Structured lookup & field validation — for Yes-approved companies, gathers company name, sector, India location, website, approx. employees, decision-maker name, job title, business email, phone (if available) and source; flags blank mandatory fields and format anomalies.',
+        human: 'Analyst verifies source credibility, confirms decision-maker relevance, resolves or explicitly marks missing fields, and emails the standardised sheet to Data Quality.',
+        guard: 'AI populates draft fields and completeness flags only; the Analyst verifies and sends the sheet.' },
+      { id: 's4', kind: 'process', lane: 'dq', col: 4, num: 4, title: 'Verify info, fix errors, fill gaps & return sheet',
+        friction: 'Checking takes several days; missing info and role changes; duplicate names with slight variations; re-checking basics across websites is tedious.',
+        ai: 'Dedup, change flags & gap proposals — clusters likely duplicate names (legal suffix / spelling variants), flags possible role changes or email mismatches against public sources, proposes fills for missing attributes with source pointers.',
+        human: 'Data Quality Specialist reviews clusters and fixes, merges true duplicates vs. distinct entities, confirms current roles and contacts, marks unresolved gaps, returns the sheet with structured change notes.',
+        guard: 'AI never overwrites records or merges duplicates; the Specialist validates and commits every correction.' },
+      { id: 's5', kind: 'process', lane: 'analyst', col: 5, num: 5, title: 'Reconcile sheet & segment prospects',
+        friction: 'Manually comparing the returned sheet with the original is slow and error-prone; segments and completeness gaps get overlooked.',
+        ai: 'Automated diff & segment draft — compares the pre-check sheet with the returned sheet, highlights every added, modified or unresolved field, proposes segment groupings and a readiness label (outreach-ready vs. missing contact / exception).',
+        human: 'Analyst reviews highlighted differences (no line-by-line diffing), confirms each edit, finalises prospect segments and prepares the final list for approval.',
+        guard: 'AI generates diff highlights and draft segments only; the Analyst controls final segmentation.' },
+      { id: 's6', kind: 'decision', lane: 'manager', col: 6, num: 6, title: 'Approve final leads?', yes: 's7', note: 'n6',
+        friction: 'Reviewing whole spreadsheets is slow, travel delays it, and leads with missing contacts or guideline mismatches slip through to Sales.',
+        ai: 'Exception & readiness digest — totals segmented leads, surfaces only records with missing required contact info, guideline exceptions or major data changes, and flags items to hold back from Sales.',
+        human: 'Marketing Manager reviews the digest and approves final leads for outreach, holding back incomplete or non-conforming records unless explicitly overridden.',
+        guard: 'AI only surfaces exceptions and readiness flags; the Marketing Manager grants final lead approval.' },
+      { id: 's7', kind: 'process', lane: 'analyst', col: 7, num: 7, title: 'Place final list in shared drive',
+        friction: 'Multiple spreadsheet versions and ad-hoc sharing confuse which list Sales should work from.',
+        ai: 'Release packaging check — confirms one clear batch label/date, no duplicate rows, and standard status / follow-up columns ready for Sales tracking.',
+        human: 'Analyst publishes the single canonical final lead list to the designated shared-drive location for the Sales Representative.',
+        guard: 'AI runs pre-publish checks only; the Analyst publishes the official file.' },
+      { id: 's8', kind: 'process', lane: 'sales', col: 8, num: 8, title: 'Contact leads & update shared tracker',
+        friction: 'Invalid emails and role changes; leads hard to manage across stages; follow-ups go overdue; forgotten sheet updates leave Marketing blind.',
+        ai: 'Follow-up queue, reminders & draft notes — sorts active leads by next follow-up date, highlights overdue follow-ups and new Interested leads, drafts outreach / follow-up templates, prompts the rep after each touchpoint to log outcome, status and next date.',
+        human: 'Sales Rep does outreach by email, message or phone, handles bounces and role moves, and updates status, notes and next follow-up dates in the shared tracker.',
+        guard: 'AI never sends outreach or changes tracker statuses; the Rep executes outreach and commits every update.' },
+      { id: 's9', kind: 'process', lane: 'sales', span: 'manager', col: 9, num: 9, title: 'Weekly updates & prepare proposals for interested leads',
+        friction: 'Waiting on manual weekly updates and stale tracker data delays visibility and slows proposals for interested prospects.',
+        ai: 'Weekly pipeline roll-up & proposal draft — aggregates statuses, overdue follow-ups and Interested prospects (company, contact, role, recent notes) into a weekly brief; drafts tailored proposal outlines.',
+        human: 'Sales confirms pipeline highlights and hand-off notes; the Marketing Manager reviews interested prospects, refines and approves proposals, and closes the cycle.',
+        guard: 'AI prepares briefs and proposal drafts only; people check pipeline accuracy and approve every client proposal.' },
+      { id: 'end', kind: 'end', lane: 'manager', col: 10, title: 'End' }
+    ],
+    // order of the flow arrows (labels on decision exits)
+    flow: [
+      ['start', 's1'], ['s1', 's2'], ['s2', 's3', 'Yes'], ['s2', 'drop', 'No'], ['s3', 's4'], ['s4', 's5'],
+      ['s5', 's6'], ['s6', 's7', 'Yes'], ['s7', 's8'], ['s8', 's9'], ['s9', 'end']
+    ],
+    // annotation brackets for the decision diamonds: [shape id, column to sit in]
+    notes: [['s2', 3], ['s6', 7]],
+    roleSummary: [
+      { lane: 'analyst', t: 'Screening, research, diffing, segmentation & publishing', ai: 'AI pre-filters directories against ABC guidelines, validates required fields, highlights sheet differences and drafts segments.', human: 'Full ownership of verification, segmentation and publishing one versioned list to the shared drive.' },
+      { lane: 'manager', t: 'Approval gates & proposal preparation', ai: 'Exception digests, async-friendly review summaries and proposal outlines cut travel / review friction and speed proposals for interested leads.', human: '100% authority over company and lead approvals and proposal sign-off.' },
+      { lane: 'dq', t: 'Deduplication, error correction & gap filling', ai: 'Duplicate clustering, role / email anomaly flags and gap-fill suggestions cut multi-day checking and repetitive lookups.', human: 'Judgement to validate corrections and resolve ambiguous cases.' },
+      { lane: 'sales', t: 'Outreach, tracker discipline & weekly reporting', ai: 'Follow-up reminders, overdue flags, call / email note drafts and weekly pipeline roll-ups prevent missed follow-ups and stale sheets.', human: 'Executes all prospect outreach and confirms every tracker update personally.' }
+    ]
+  }
 };
