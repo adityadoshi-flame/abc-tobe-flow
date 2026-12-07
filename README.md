@@ -1,0 +1,32 @@
+# ABC Lead Generation — TO-BE Flow (interactive 3D web pack)
+
+**Live site:** https://adityadoshi-flame.github.io/abc-tobe-flow/
+
+Or download the repo and open **index.html** in Google Chrome (double-click works, no server needed).
+Fonts load from Google Fonts when online; it falls back to system fonts offline.
+
+## Pages
+| File | What it is |
+|---|---|
+| index.html | Hub: drag/scroll the 3D carousel of chapter portals around the glowing "lead" core |
+| part1.html | TO-BE map Part 1 (steps 1–8): 3D swimlanes, a flying camera, steps that rise out of the plane one by one |
+| part2.html | TO-BE map Part 2 (steps 9–15): approval → contact → the three-way outcome split → won/lost |
+| exceptions.html | The Rule Deck: 11 exception cards (Fan / Helix / Wall), filter by owner, click to fly + flip |
+| tested.html | Test Bench: feed the real case records through the rule-engine scanner; verdict cards flip Today → TO-BE |
+| changes.html | Six Changes: rotating 3D blocks (change → problem → why) with a "wave" turn-all control |
+| roles.html | Roles & Lead Life: a giant rotating prism (orbiting roles · metro line of stages · pinned assumptions) |
+
+## Controls on the map pages
+- **→ / Space** next step, **←** back, click the dashed ghost box to reveal the next step
+- **Choices** in the side panel reveal branches; side exits pop off the plane as holograms
+- **Drag** pan · **Shift-drag / right-drag** orbit · **Scroll** zoom · **O** overview · **P** autoplay · **R** replay · **Esc** hide panel
+- Everywhere: **M** sound on/off (off by default), **F** full screen
+
+## Files
+- `css/core.css` shared shell · `css/flow.css` 3D flowchart stage · `css/pages.css` other pages
+- `js/data.js` **all content** (edit text here) · `js/flow-engine.js` the flowchart engine
+- `js/core.js` nav, particle background, cursor, shutter transitions, sound · `js/icons.js` icon set
+- `js/pages/*.js` per-page interactions · `assets/` logo, grid and grain textures
+
+## Changing it
+All text is in `js/data.js`. See `CLAUDE.md` for a full map of what to edit. Every push to `main` republishes the live site automatically.

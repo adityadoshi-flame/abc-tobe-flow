@@ -1,0 +1,42 @@
+# ABC Lead Generation — TO-BE Flow: how to change this site
+
+Static site, no build step, no dependencies. Plain HTML/CSS/JS that runs from `file://` and on GitHub Pages.
+**Publishing = pushing to `main`.** `.github/workflows/pages.yml` deploys the site automatically (~1 min).
+
+## Where things live
+| Want to change… | Edit |
+|---|---|
+| Any wording (titles, step text, choices, exceptions, tested records, changes, roles, assumptions, stages) | `js/data.js` — all content is here |
+| Map layout: which lane/column a step sits in, arrows, side exits | `js/data.js` → `part1` / `part2` → `nodes`, `edges`, `steps` |
+| Intro/finale text on the map pages | `part1.html`, `part2.html` (small inline `<script>`) |
+| Colours, fonts, shared look (nav, cursor, buttons) | `css/core.css` (`:root` variables at the top) |
+| Look of the 3D flowchart (cards, lanes, holograms, panel, dock) | `css/flow.css` |
+| Look of hub / rule deck / test bench / changes / roles | `css/pages.css` (one section per page) |
+| Flowchart behaviour (camera, reveal order, autoplay, keys) | `js/flow-engine.js` |
+| Per-page interaction | `js/pages/hub.js`, `deck.js`, `bench.js`, `changes.js`, `roles.js` |
+| Nav, background particles, cursor, page transitions, sound | `js/core.js` |
+| Icons | `js/icons.js` (add a path string, use `ICON('name')`) |
+| Chapter list / order in the nav and hub | `js/data.js` → `chapters` |
+
+## Map data model (`js/data.js`)
+- Grid: column width 420px, lane height 240px. A node: `{ lane, col, num, kind: 'human' | 'auto' | '… decision', icon, title, text }`.
+- Portals (link to another page): `{ lane, col, portal: true, href }`.
+- Side exits float above the plane as holograms: `{ exit: true, fx, fy, z, tone: 'bad' | 'warn' | 'neutral', … }` — `fx, fy` are world pixels of the footprint.
+- Edges: `{ from, to, a, b }` with sides `l r t b`; optional `da/db` (offset along the side), `via: [[x,y],…]` waypoints, `mx` (bus x), `label`, `lp: [x,y]` label position, `tone: main|green|amber|red|muted|portal`, `dashed`.
+- Steps reveal in order: `{ show: [ids], focus, role, title, body, chips?, rules?, choices?: [{label, tone, reveal:[ids], note}], before }`.
+- New step = add node(s) + edge(s) + a step entry. The rail, ghost box, panel and autoplay follow automatically.
+
+## Adding a new page
+Copy `exceptions.html`, set `data-page` and `data-hue`, point it at a new `js/pages/<name>.js`, and add an entry to `chapters` in `js/data.js` (nav + hub pick it up).
+
+## Checking a change
+```bash
+node tools/shoot-pages.js index.html part1.html exceptions.html:helix
+```
+Screenshots go to `tools/shots/` (git-ignored). Look at them, and make sure the script prints `ok` (no JS errors).
+Keep the site working from `file://` (no ES modules, no fetch of local files).
+
+## Workflow for change requests
+1. Edit the files above (usually only `js/data.js`).
+2. `node --check` the JS you touched, run the screenshot script, look.
+3. Commit with a plain message describing the change, push to `main`. The live page updates in ~1 minute.
